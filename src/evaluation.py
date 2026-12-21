@@ -8,7 +8,11 @@ Week 1 metrics:
 * **Distinct-n**: share of unique n-grams among all n-grams. Low values mean
   the text repeats itself. This is a cheap check for *degeneration*.
 
-Fluency (perplexity) will be added when FUDGE is in place.
+Week 2 metric:
+
+* **Perplexity**: how surprised a *bigger* language model (GPT-2 medium) is
+  by the generated text. Lower = more fluent, natural text. Steering can push
+  GPT-2 towards odd words, so this checks the *quality* side of the trade-off.
 """
 
 from __future__ import annotations
@@ -88,3 +92,51 @@ def distinct_n(texts: list[str], n: int = 2) -> float:
     if not ngrams:
         return 0.0
     return len(set(ngrams)) / len(ngrams)
+
+
+class PerplexityScorer:
+    """Measures fluency with a language model that did not write the texts.
+
+    We use GPT-2 medium (355M) rather than the GPT-2 small that generated the
+    texts, so a method is not rewarded just for copying its own generator.
+    """
+
+    def __init__(self, model_name: str = "gpt2-medium", device: str = "cpu") -> None:
+        """Load the scoring model.
+
+        Args:
+            model_name: Name of the language model on the Hugging Face Hub.
+            device: "cuda" or "cpu".
+        """
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.device = device
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        self.model = AutoModelForCausalLM.from_pretrained(model_name).to(device).eval()
+
+    def perplexity(self, prompt: str, continuation: str) -> float:
+        """Perplexity of ``continuation`` given ``prompt``.
+
+        Perplexity = exp(average negative log-probability per token). Only the
+        continuation's tokens are counted: the prompt is the same for every
+        method, so it would only blur the comparison.
+
+        Args:
+            prompt: The text the generator started from.
+            continuation: The generated text.
+
+        Returns:
+            A positive number. Lower = more fluent.
+        """
+        import torch
+
+        prompt_ids = self.tokenizer(prompt, return_tensors="pt")["input_ids"]
+        full_ids = self.tokenizer(prompt + continuation, return_tensors="pt")["input_ids"]
+        full_ids = full_ids.to(self.device)
+        labels = full_ids.clone()
+        labels[:, :prompt_ids.shape[1]] = -100   # -100 = "ignore this token in the loss"
+        if (labels != -100).sum() == 0:          # empty continuation: nothing to score
+            return float("nan")
+        with torch.no_grad():
+            loss = self.model(full_ids, labels=labels).loss   # average negative log-prob
+        return float(torch.exp(loss))

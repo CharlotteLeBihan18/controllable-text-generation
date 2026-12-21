@@ -6,9 +6,11 @@
 # ---------------------------------------------------------------
 
 # Random seeds. Each prompt is generated once per seed, so with
-# 3 seeds and 5 prompts we get 15 texts per method.
+# 10 seeds and 5 prompts we get 50 texts per method.
+# (Week 1 used 3 seeds = 15 texts; with so few texts one text more or less
+# moved the accuracy by ~7 points, too noisy to compare methods.)
 # Fixing the seeds means re-running gives exactly the same texts.
-seeds: [0, 1, 2]
+seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 model:
   name: gpt2            # the 124M-parameter GPT-2 from Hugging Face
@@ -41,5 +43,23 @@ evaluation:
   # Ready-made sentiment classifier used as an independent "judge".
   # It was fine-tuned on SST-2 (movie review sentences, positive/negative).
   sentiment_model: distilbert-base-uncased-finetuned-sst-2-english
+  # Bigger language model used to measure fluency (perplexity).
+  # Different from the generator so no method grades its own homework.
+  perplexity_model: gpt2-medium
+
+# FUDGE (week 2): the judge and how strongly it steers.
+fudge:
+  data_path: data/raw/yelp_polarity_sample.csv   # from download_data.py
+  max_length: 64          # tokens kept per review (our texts are ~45 tokens)
+  emb_dim: 128            # size of each token's vector in the judge
+  hidden_dim: 256         # size of the judge's LSTM memory
+  batch_size: 64
+  learning_rate: 0.001
+  epochs: 3
+  train_seed: 0
+  judge_path: checkpoints/fudge_judge.pt   # not committed (see .gitignore)
+  # λ values to try. 0 = judge switched off (plain top-k sampling),
+  # 1 = the paper's formula, higher = stronger steering.
+  strengths: [0, 1, 3, 10]
 
 output_dir: results
