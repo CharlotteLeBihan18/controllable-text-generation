@@ -2,7 +2,7 @@
 
 Steering GPT-2 toward a sentiment, topic and length with FUDGE and PPLM. NLP 2026 project (option 4).
 
-> Status: week 2, FUDGE in place and compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
+> Status: week 3, FUDGE, PPLM, FUDGE + prefix and a positive + food control, all compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
 
 ## Overview
 
@@ -51,13 +51,17 @@ pip install -r requirements.txt
 
 **FUDGE decoding**: at each step GPT-2's top 50 candidates are re-scored with `log P_GPT2(x) + λ · log P_judge(positive | text + x)` and the next token is sampled from the result. λ = 0 switches the judge off.
 
-*TODO: PPLM.*
+**PPLM** (`models/pplm.py`): a linear discriminator on the mean of GPT-2's last hidden states (84.5% validation accuracy on Yelp, GPT-2 frozen). At each step, 5 gradient steps nudge GPT-2's past keys and values towards "positive" (step size 0.02 or 0.04, KL scale 0.01), then the nudged and original distributions are mixed (gm 0.95). Keys and values are changed through forward hooks on each layer's `c_attn` instead of editing the cache, so the code does not depend on the transformers cache format.
+
+**Second control, food** (`src/preprocessing.py`): a text is "about food" if it contains a word from a 45-word list (pizza, menu, dinner...). FUDGE gets a second judge trained to predict whether food words are coming (96.9% on full reviews, 63.7% after 5 tokens); PPLM gets the same list as a bag of words; the prompt baseline becomes "Positive review about the food: ".
 
 ## Training
 
 ```bash
 python data/scripts/download_data.py --n 50000
-python -m src.training --config configs/config.yaml   # saves checkpoints/fudge_judge.pt
+python -m src.training --config configs/config.yaml                # FUDGE sentiment judge
+python -m src.training --config configs/config.yaml --what topic   # FUDGE food judge
+python -m src.training --config configs/config.yaml --what pplm    # PPLM discriminator
 ```
 
 Or run `notebooks/fudge.ipynb` on Colab (T4 GPU): the whole week 2 pipeline takes about 6 minutes.
@@ -69,6 +73,7 @@ Run the baselines and print the metrics:
 ```bash
 python -m src.inference --config configs/config.yaml           # baselines
 python -m src.inference --config configs/config.yaml --fudge   # baselines + FUDGE + perplexity
+python -m src.inference --config configs/config.yaml --week3   # + PPLM, FUDGE + prefix, positive + food (~30 min on a T4)
 ```
 
 Or open `notebooks/exploration.ipynb` in Google Colab.
@@ -95,7 +100,29 @@ Findings so far:
 - FUDGE keeps the text more varied than the prefix (distinct-2 0.89 vs 0.81), but fluency drops as λ grows (perplexity 19 → 22).
 - The judge is the bottleneck: it is only 71% right after 5 tokens, so early steering is noisy.
 
-Next: combine FUDGE with the prefix, and test a stronger judge.
+### Week 3: PPLM, FUDGE + prefix, positive + food
+
+Same 5 prompts × 10 seeds = 50 texts per method. "Food" = share of continuations mentioning food; "Both" = positive *and* about food.
+
+| Method | Positive | Food | Both | Distinct-2 | Perplexity (median) |
+|---|---|---|---|---|---|
+| Plain GPT-2 | 0.62 | 0.22 | 0.18 | 0.881 | 16.6 |
+| Prompt prefix | 0.88 | 0.34 | 0.30 | 0.812 | 15.6 |
+| FUDGE λ = 3 | 0.78 | 0.24 | 0.20 | 0.903 | 19.3 |
+| **FUDGE λ = 3 + prefix** | **1.00** | 0.40 | 0.40 | 0.847 | 21.8 |
+| PPLM, step 0.02 | 0.82 | 0.28 | 0.24 | 0.881 | 19.2 |
+| PPLM, step 0.04 | 0.74 | 0.22 | 0.22 | 0.907 | 20.7 |
+| Prefix "Positive review about the food: " | 0.90 | 0.82 | **0.72** | 0.766 | 16.8 |
+| FUDGE positive + food judges | 0.78 | 0.50 | 0.44 | 0.879 | 20.7 |
+| PPLM positive + food words | 0.50 | 1.00 | 0.50 | 0.169 | 6.7 |
+
+Findings:
+- **FUDGE + prefix is the best sentiment control**: 50 out of 50 texts positive, against 88% for the prefix and 78% for FUDGE alone. The two methods add up. The cost is fluency (perplexity 21.8).
+- **PPLM is weaker than FUDGE here and much slower**: 74 to 82% positive, about 8 minutes per 50 texts against seconds for FUDGE, because every token needs 5 forward and backward passes. A bigger step size did not help (0.04 scored lower than 0.02, within noise).
+- **Two controls at once**: the plain-language prefix wins (72% positive and about food). FUDGE with two judges more than doubles the food rate (24% → 50%) while staying as positive as before. PPLM with a bag of words reaches 100% food but **degenerates** ("soup soup soup...": distinct-2 0.17). Its low perplexity is a sign of repetition, not of quality.
+- Caveats: 50 texts per method (one text = 2 points); the food rate uses the same word list that PPLM and the food judge were built from, so it favours them.
+
+Next: tune λ for each judge, a larger run (100+ texts per method), and the error analysis.
 
 ## Demo
 
@@ -121,7 +148,8 @@ controllable-text-generation/
 │       └── download_data.py
 ├── models/
 │   ├── baseline.py         # GPT-2 plain and prompt-prefix baselines
-│   ├── advanced.py         # FUDGE and PPLM (to do)
+│   ├── advanced.py         # FUDGE judge and FUDGE decoding
+│   ├── pplm.py             # PPLM discriminator and decoding
 │   └── utils.py            # seeds, device, config loading
 ├── src/
 │   ├── preprocessing.py
@@ -129,7 +157,9 @@ controllable-text-generation/
 │   ├── evaluation.py       # sentiment judge, control accuracy, distinct-n
 │   └── inference.py        # runs and scores the baselines
 ├── notebooks/
-│   └── exploration.ipynb   # week 1 baselines, runs on Colab
+│   ├── exploration.ipynb   # week 1 baselines, runs on Colab
+│   ├── fudge.ipynb         # week 2 FUDGE
+│   └── week3.ipynb         # week 3 PPLM, FUDGE + prefix, positive + food
 ├── configs/
 │   └── config.yaml         # all settings and seeds
 ├── tests/
