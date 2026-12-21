@@ -1,0 +1,16 @@
+# Files the Docker image does not need (keeps the build fast and small).
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ipynb_checkpoints
+notebooks/
+data/raw/*
+data/processed/*
+results/*
+*.part
+.streamlit/secrets.toml
+.env
+.venv
+venv/

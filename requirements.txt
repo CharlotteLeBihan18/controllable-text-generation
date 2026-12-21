@@ -11,5 +11,8 @@ pandas>=2.0
 tabulate>=0.9          # pandas .to_markdown() for the analysis tables
 tqdm>=4.66
 
+# Interactive demo (app.py)
+streamlit>=1.46
+
 # Tests
 pytest>=8.0

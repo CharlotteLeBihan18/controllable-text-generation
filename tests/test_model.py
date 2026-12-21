@@ -261,3 +261,85 @@ def test_error_types():
     assert classify_error(row("the staff were lovely and kind", "POSITIVE"), True) == "positive_but_no_food"
     assert classify_error(row("the staff were rude and slow today"), False) == "clearly_negative"
     assert classify_error(row("the staff were there on a tuesday", conf=0.6), False) == "neutral_or_mixed"
+
+
+# ---------- demo (app.py helpers) ----------
+
+def test_validate_prompt_rejects_bad_inputs():
+    pytest.importorskip("torch")
+    from src.demo_backend import MAX_PROMPT_CHARS, validate_prompt
+
+    assert validate_prompt("The restaurant was") is None
+    assert validate_prompt("") is not None
+    assert validate_prompt("   \n ") is not None
+    assert validate_prompt("x" * (MAX_PROMPT_CHARS + 1)) is not None
+    assert validate_prompt("bad\x00text") is not None
+
+
+def test_build_prefix_matches_the_config():
+    pytest.importorskip("torch")
+    from src.demo_backend import build_prefix
+
+    config = load_config("configs/config.yaml")
+    assert build_prefix("Positive", food=False) == config["prompt_prefix"]
+    assert build_prefix("Positive", food=True) == config["topic"]["prompt_prefix"]
+    assert build_prefix("No control", food=False) == ""
+
+
+def test_negated_judge_flips_the_probability():
+    torch = pytest.importorskip("torch")
+    from models.advanced import FudgeClassifier
+    from src.demo_backend import NegatedJudge
+
+    judge = FudgeClassifier(vocab_size=50)
+    ids = torch.randint(0, 50, (1, 6))
+    p_pos = torch.sigmoid(judge(ids))
+    p_neg = torch.sigmoid(NegatedJudge(judge)(ids))
+    assert torch.allclose(p_pos + p_neg, torch.ones_like(p_pos))
+
+
+def test_weights_are_found_locally_or_reported_missing(tmp_path):
+    pytest.importorskip("torch")
+    from src.demo_backend import find_or_download
+
+    local = tmp_path / "judge.pt"
+    local.write_bytes(b"weights")
+    assert find_or_download(local, None)[0] == local
+
+    path, message = find_or_download(tmp_path / "missing.pt", None)
+    assert path is None and "not found" in message
+
+
+def test_weights_are_downloaded_when_missing(tmp_path):
+    pytest.importorskip("torch")
+    from src.demo_backend import find_or_download
+
+    # A "server" folder reached through a file:// URL, so no network is needed.
+    server = tmp_path / "server"
+    server.mkdir()
+    (server / "judge.pt").write_bytes(b"weights")
+    target = tmp_path / "checkpoints" / "judge.pt"
+    path, message = find_or_download(target, server.as_uri() + "/")
+    assert path == target and target.read_bytes() == b"weights"
+    assert "downloaded" in message
+
+    # A failed download leaves no half-written file behind.
+    path, _ = find_or_download(tmp_path / "checkpoints" / "other.pt", server.as_uri())
+    assert path is None and not (tmp_path / "checkpoints" / "other.pt.part").exists()
+
+
+def test_judge_trajectory_has_one_score_per_token():
+    torch = pytest.importorskip("torch")
+    from models.advanced import FudgeClassifier
+    from src.demo_backend import judge_trajectory
+
+    class Tok:
+        def encode(self, text):
+            return [ord(c) % 50 for c in text]
+
+        def decode(self, ids):
+            return "?"
+
+    tokens, probs = judge_trajectory(FudgeClassifier(vocab_size=50), Tok(), "hello")
+    assert len(tokens) == len(probs) == 5
+    assert all(0 <= p <= 1 for p in probs)

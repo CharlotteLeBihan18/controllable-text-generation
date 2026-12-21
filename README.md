@@ -128,15 +128,44 @@ Next: tune λ for each judge, a larger run (100+ texts per method), and the erro
 
 ## Demo
 
+An interactive Streamlit page (`app.py`): type a prompt, pick a method and the controls, and see the generated text next to plain GPT-2 with the same seed.
+
 ```bash
-streamlit run app.py   # TODO
+pip install -r requirements.txt
+streamlit run app.py          # then open http://localhost:8501
+```
+
+What the page offers:
+- **Methods**: plain GPT-2, prompt prefix, FUDGE, FUDGE + prefix and PPLM (PPLM can take a minute or more on CPU, so it defaults to 20 tokens).
+- **Controls**: sentiment (positive, negative or none), "also talk about food", λ for each FUDGE judge, the PPLM step size, the length and the seed.
+- **Scores**: DistilBERT's P(positive) for each text (the independent judge used in the evaluation), and the FUDGE judges' P(positive) and P(food) after every token, which shows where the text turned. Food words are highlighted in the text.
+- **Example prompts** to click, **input checks** (empty, too long, control characters) and an error message instead of a crash if a method fails.
+- **Performance**: generation time and tokens per second for each run, and the size of every loaded model.
+
+Everything runs on CPU with GPT-2 small. The trained weights are not in git; the app looks for them in `checkpoints/` (where `src/training.py` saves them) and, if they are missing, downloads them from `demo.weights_url` in `configs/config.yaml` (or from the folder in the `CTG_WEIGHTS_URL` environment variable). Methods whose weights cannot be found are greyed out; plain GPT-2 and the prompt prefix always work.
+
+To publish the weights after training (GitHub release `judges-v1`, the default download folder):
+
+```bash
+gh release create judges-v1 checkpoints/fudge_judge.pt checkpoints/fudge_topic_judge.pt \
+    checkpoints/pplm_discriminator.pt --title "Trained judges" --notes "Weights for the demo"
 ```
 
 ## Docker
 
 ```bash
-docker build -t nlp-project .   # TODO
+docker build -t nlp-project .
 docker run -p 8501:8501 nlp-project
+```
+
+Then open http://localhost:8501. The image uses the CPU build of PyTorch and already contains GPT-2 small and the DistilBERT judge, so it starts without downloading them. If `checkpoints/` holds trained weights at build time they are copied into the image; otherwise they are downloaded when the app starts. Two variants:
+
+```bash
+# use the weights on your machine without rebuilding
+docker run -p 8501:8501 -v "$(pwd)/checkpoints:/app/checkpoints" nlp-project
+
+# download the weights from another folder
+docker run -p 8501:8501 -e CTG_WEIGHTS_URL=https://example.org/weights/ nlp-project
 ```
 
 ## Project Structure
@@ -157,7 +186,8 @@ controllable-text-generation/
 │   ├── preprocessing.py
 │   ├── training.py
 │   ├── evaluation.py       # sentiment judge, control accuracy, distinct-n
-│   └── inference.py        # runs and scores the baselines
+│   ├── inference.py        # runs and scores the baselines
+│   └── demo_backend.py     # what app.py needs: weights, checks, generation, scores
 ├── notebooks/
 │   ├── baselines.ipynb               # GPT-2 baselines, runs on Colab
 │   ├── fudge.ipynb                   # FUDGE
@@ -167,6 +197,8 @@ controllable-text-generation/
 │   └── config.yaml         # all settings and seeds
 ├── tests/
 │   └── test_model.py
+├── app.py                  # Streamlit demo
+├── Dockerfile              # CPU image for the demo
 ├── requirements.txt
 └── README.md
 ```

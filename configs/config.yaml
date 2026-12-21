@@ -130,3 +130,18 @@ experiments:
     food_strength: [0, 1, 3, 6]             # λ of the food judge, positive judge at λ = 3
   n_boot: 10000                             # bootstrap resamples
   incoherent_ppl: 60                        # error analysis threshold
+
+# Streamlit demo (app.py).
+demo:
+  # Folder the demo downloads missing judge weights from (fudge_judge.pt,
+  # fudge_topic_judge.pt, pplm_discriminator.pt). The CTG_WEIGHTS_URL
+  # environment variable overrides it. Leave empty to only use local files.
+  weights_url: https://github.com/CharlotteLeBihan18/controllable-text-generation/releases/download/judges-v1/
+  # Clickable example prompts: neutral openings, an already negative one
+  # (can FUDGE turn it around?) and one far from restaurants.
+  examples:
+    - "The restaurant was"
+    - "The food at this place"
+    - "I was really disappointed because"
+    - "Our hotel room"
+    - "The new phone I bought"
