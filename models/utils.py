@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
 import random
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -49,3 +51,29 @@ def load_config(path: str | Path = "configs/config.yaml") -> dict[str, Any]:
     """
     with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+@lru_cache(maxsize=None)
+def _cache_argument_name(model_class: type) -> str:
+    """Return the name ``model_class.forward`` uses for the key/value cache.
+
+    Recent versions of transformers renamed ``past_key_values`` to ``cache``
+    (the old name still works but prints a deprecation warning). Looking at
+    the signature once per class keeps the code working on both.
+    """
+    params = inspect.signature(model_class.forward).parameters
+    return "cache" if "cache" in params else "past_key_values"
+
+
+def cache_kwargs(model: Any, past: Any) -> dict[str, Any]:
+    """Keyword arguments that pass the key/value cache ``past`` to ``model``.
+
+    Args:
+        model: A Hugging Face causal language model (e.g. GPT-2).
+        past: The cache returned by the previous call, or ``None`` at the start.
+
+    Returns:
+        ``{"cache": past}`` or ``{"past_key_values": past}``, depending on the
+        installed transformers version.
+    """
+    return {_cache_argument_name(type(model)): past}
