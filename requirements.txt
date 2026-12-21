@@ -3,25 +3,28 @@
 # has a CUDA build of torch, such as Colab, pip keeps the installed one.
 --extra-index-url https://download.pytorch.org/whl/cpu
 
+# Exact versions the tests were last run with (Python 3.11+), so a fresh
+# install gives the same results. Only torch is a range (see its line).
+
 # Core deep learning stack
-torch>=2.1
-transformers>=4.40
+torch>=2.1,<3     # range on purpose: keeps Colab's preinstalled CUDA build (tested: 2.16.0)
+transformers==5.27.1
 
 # Datasets (Yelp reviews for training the FUDGE and PPLM classifiers)
-datasets>=2.18
+datasets==5.2.0
 
 # Config files, tables of results, progress bars
-pyyaml>=6.0
-pandas>=2.0
-tabulate>=0.9          # pandas .to_markdown() for the analysis tables
-tqdm>=4.66
+pyyaml==6.0.5
+pandas==3.1.2
+tabulate==0.10.0         # pandas .to_markdown() for the analysis tables
+tqdm==4.70.2
 
 # CommonGen metrics (src/commongen.py)
-nltk>=3.8             # BLEU-4
-rouge-score>=0.1.2     # ROUGE-L
+nltk==3.10.4          # BLEU-4
+rouge-score==0.1.2     # ROUGE-L
 
 # Interactive demo (app.py)
-streamlit>=1.46
+streamlit==1.68.0
 
 # Tests
-pytest>=8.0
+pytest==9.2.0
