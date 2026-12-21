@@ -33,7 +33,7 @@ pip install -r requirements.txt
 
 ## Dataset
 
-- **Yelp Polarity** (Hugging Face `yelp_polarity`): 560k train / 38k test reviews, labelled positive or negative, balanced. Used to train the FUDGE classifier.
+- **Yelp Polarity** (Hugging Face `fancyzhx/yelp_polarity`): 560k train / 38k test reviews, labelled positive or negative, balanced. Used to train the FUDGE classifier.
 - Download a sample: `python data/scripts/download_data.py --n 20000`
 
 *TODO: statistics and preprocessing steps.*

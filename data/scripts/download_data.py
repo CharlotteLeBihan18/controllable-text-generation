@@ -23,7 +23,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
-    train = load_dataset("yelp_polarity", split="train")
+    train = load_dataset("fancyzhx/yelp_polarity", split="train")
     # Shuffle with a fixed seed so everyone gets the same sample.
     sample = train.shuffle(seed=args.seed).select(range(args.n))
 
