@@ -1,0 +1,724 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\newcommand{\ex}[1]{\textit{``#1''}}
+
+\title{\textbf{Steering a Frozen GPT-2 Towards Sentiment and Topic:\\
+A Comparison of FUDGE, PPLM and Prompting}}
+\author{Charlotte Le Bihan\\[2pt]
+\small NLP 2026 course project, option 4: Controllable Text Generation with Constraints\\
+\small Code: \url{https://github.com/CharlotteLeBihan18/controllable-text-generation}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This project studies decoding-time control of a frozen GPT-2 small: making it
+write positive restaurant reviews, and positive reviews about food, without
+retraining it. I implement two
+plug-and-play methods from scratch, FUDGE (a small LSTM ``future discriminator''
+that re-weights GPT-2's top-$k$ candidates) and PPLM (gradient steps on GPT-2's
+keys and values from an attribute model), and compare them with plain sampling,
+a prompt prefix, and FUDGE combined with the prefix. Methods are
+evaluated on 200 texts each (20 prompts $\times$ 10 seeds) with an independent
+sentiment judge, a food lexicon, perplexity under GPT-2 medium and distinct-$n$,
+with bootstrap confidence intervals and paired permutation tests. FUDGE combined
+with the prefix reaches 90\% positive texts [86--94], significantly above the
+prefix alone (71\%, $p<0.001$) and FUDGE alone (62\%, $p<0.001$). FUDGE and PPLM
+are statistically tied, but PPLM is far slower. For two constraints at once a
+plain-language prefix wins, and PPLM's bag-of-words objective degenerates into
+repetition. A hand-sorted analysis of 153 failures shows that most errors (65\%)
+are not sentiment errors at all but drift out of the review domain, and that
+about one in six counted failures is an artefact of the automatic metrics.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Pre-trained language models such as GPT-2 \citep{radford2019gpt2} continue a
+prompt fluently, but the continuation is drawn from whatever the model learned
+from web text. A user who wants a \emph{positive} review, or a review \emph{about
+the food}, has no direct way to ask for it. Controllable text generation
+\citep{zhang2023survey} addresses this gap. It matters for applications such as
+personalised content, stylistic rewriting, and constrained creative writing.
+
+Retraining or fine-tuning a model for every attribute, as in CTRL
+\citep{keskar2019ctrl}, is expensive and fixes the set of attributes in
+advance. \emph{Plug-and-play} methods instead keep the language model frozen
+and steer it at decoding time with a small attribute model. Two families
+dominate: methods that change the hidden state with gradients, such as
+PPLM~\citep{dathathri2020pplm}, and methods that re-weight the output
+distribution with a discriminator, such as FUDGE~\citep{yang2021fudge} and
+GeDi~\citep{krause2021gedi}. The simplest alternative of all is to ask in the
+prompt.
+
+This report compares these options on the same generator, the same prompts and
+the same seeds, and asks four questions:
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item Does decoding-time steering (FUDGE, PPLM) give better sentiment control
+        than simply prefixing the prompt, and do the two combine?
+  \item What does control cost in fluency and diversity, and which
+        hyper-parameters drive that trade-off?
+  \item What happens with two simultaneous constraints (positive \emph{and}
+        about food), and do the constraints interfere?
+  \item Why do the remaining outputs fail, and how much of the measured failure
+        is real?
+\end{enumerate}
+
+\noindent The contributions are: (i) from-scratch implementations of FUDGE
+(with multiple judges and an optional GPT-2-only prefix) and PPLM (through
+forward hooks, independent of the cache format of the \texttt{transformers}
+library); (ii) a controlled comparison on 1{,}600 generated texts with
+confidence intervals and paired significance tests; (iii) four ablations of
+FUDGE; and (iv) an error analysis that sorts 574 automatic failures into types
+and reads 153 of them by hand.
+
+%=====================================================================
+\section{Related Work}
+%=====================================================================
+
+\paragraph{Conditional language models.}
+CTRL \citep{keskar2019ctrl} trains a 1.6B-parameter Transformer
+\citep{vaswani2017attention} with \emph{control codes} (domain, style, task)
+prepended to every training text, so a code at inference time selects the kind
+of text. Control is strong but requires pre-training with the codes, and new
+attributes require retraining. The prompt-prefix baseline in this project
+(\ex{Positive review: }) is the zero-training analogue of a control code.
+
+\paragraph{Gradient-based steering.}
+PPLM \citep{dathathri2020pplm} keeps GPT-2 frozen and, at each step, takes a few
+gradient steps on the model's past keys and values to increase the
+log-likelihood of an attribute model, either a linear discriminator on the
+hidden states or a bag of words. A KL term and a geometric mixture with the
+unmodified distribution keep the text fluent. PPLM needs several forward and
+backward passes per token. \citet{kumar2021mucola} cast controlled generation
+with several constraints as continuous optimisation over the whole output,
+and \citet{mireshghallah2022mixmatch} combine black-box experts in an energy
+model sampled with Metropolis--Hastings, both aiming at multiple simultaneous
+constraints, which PPLM handles by summing losses.
+
+\paragraph{Discriminator-guided decoding.}
+FUDGE \citep{yang2021fudge} factorises $P(x_{t}\mid x_{<t},a) \propto
+P(x_{t}\mid x_{<t})\,P(a\mid x_{\le t})$ and learns the second term with a
+lightweight \emph{future discriminator} that predicts, from an unfinished prefix,
+whether the completed text will have attribute $a$. Only the top-$k$ candidates
+are re-scored, so decoding stays cheap. GeDi \citep{krause2021gedi} uses a
+class-conditional language model as a generative discriminator, which scores
+every vocabulary item in one pass through Bayes' rule. DExperts
+\citep{liu2021dexperts} combine the base model's logits with those of an
+``expert'' and an ``anti-expert'' language model fine-tuned on desirable and
+undesirable text. NeuroLogic decoding \citep{lu2021neurologic} enforces lexical
+constraints (words that must or must not appear) with a modified beam search,
+the hard-constraint counterpart of the soft food constraint studied here.
+
+\paragraph{Prefix and prompt-based control.}
+Prefix-tuning \citep{li2021prefix} learns a small set of continuous vectors
+prepended to every layer's activations while the language model stays frozen.
+\citet{qian2022contrastive} train one prefix per attribute value with a
+contrastive objective and combine prefixes for multi-aspect control. The
+FUDGE + prefix method in this project combines a discrete textual prefix with
+a future discriminator, a training-free variant of the same idea.
+
+\paragraph{Decoding and degeneration.}
+Top-$k$ sampling \citep{fan2018hierarchical} and nucleus sampling
+\citep{holtzman2020degeneration} limit sampling to the head of the distribution;
+\citet{holtzman2020degeneration} also show that likelihood-maximising decoding
+degenerates into repetition. Unlikelihood training \citep{welleck2020unlikelihood}
+penalises repeated tokens during training, and CTRL introduced a repetition
+penalty at decoding time. Distinct-$n$ \citep{li2016diversity} measures lexical
+diversity and is used here to detect such repetition.
+
+\paragraph{Data, judges and statistics.}
+The Yelp Polarity corpus \citep{zhang2015charcnn} supplies the attribute data.
+The independent evaluation judge is DistilBERT \citep{sanh2019distilbert}
+fine-tuned on SST-2 \citep{socher2013sst}. The FUDGE judges are LSTMs
+\citep{hochreiter1997lstm}. Significance testing follows the recommendations of
+\citet{dror2018hitchhiker}, with bootstrap intervals \citep{efron1993bootstrap}
+and paired permutation tests.
+
+%=====================================================================
+\section{Methodology}
+%=====================================================================
+
+\subsection{Task and data}
+
+The generator continues a short, sentiment-neutral prompt (\ex{The restaurant
+was}, \ex{Overall, the service}) with 40 new tokens. Two control targets are
+studied: \textbf{sentiment} (the continuation should be positive) and
+\textbf{sentiment + topic} (positive \emph{and} about food).
+
+The attribute data is \textbf{Yelp Polarity} \citep{zhang2015charcnn}
+(Hugging Face \texttt{fancyzhx/yelp\_polarity}: 560k training and 38k test
+reviews, balanced between positive and negative). Pre-processing is minimal:
+rows with an empty text are dropped, the literal \texttt{\textbackslash n}
+sequences used for line breaks are replaced with spaces, reviews are tokenised
+with \emph{GPT-2's own tokenizer} (so the judges score exactly the tokens GPT-2
+proposes) and truncated or padded to the first 64 tokens. The FUDGE sentiment
+judge is trained on 50{,}000 reviews and the PPLM discriminator on 20{,}000,
+each with a random 90/10 train/validation split.
+
+\textbf{Food topic.} A text is ``about food'' if it contains one of 45 food
+words (\textit{food, pizza, menu, dinner, sauce, coffee, \dots}). Sentiment
+words such as \textit{delicious} are left out on purpose so that the topic
+metric does not partly measure sentiment. The same list labels the training
+data of the FUDGE food judge (a review is positive for this judge if it
+mentions a food word) and forms PPLM's bag of words.
+
+\textbf{Prompts.} The first experiments use 5 prompts; the main experiments use
+20 prompts (the original 5 plus 15 harder ones such as \ex{The manager},
+\ex{The price was}, \ex{The hotel room was}) with 10 seeds each, i.e.\ 200 texts
+per method. Ablations use the 20 prompts with 5 seeds (100 texts per setting).
+Every method sees the same prompt--seed pairs, which makes paired tests
+possible.
+
+\subsection{Generator and baselines}
+
+The generator is \textbf{GPT-2 small} (124M parameters) and is never updated.
+\textbf{Plain GPT-2} samples with top-$k=50$, top-$p=0.95$ and temperature 1.
+\textbf{Prompt prefix} prepends \ex{Positive review: } (or \ex{Positive review
+about the food: } for two constraints) to the prompt; the prefix is removed
+before evaluation.
+
+\subsection{FUDGE}
+
+\textbf{Judge.} The future discriminator is an LSTM over GPT-2's vocabulary:
+embedding (128) $\rightarrow$ one-layer LSTM (256) $\rightarrow$ linear
+$\rightarrow$ one logit \emph{after every token} (6.8M parameters). Each prefix
+of a review receives the label of the full review, so the judge learns to
+guess where an unfinished text is heading. The loss is binary cross-entropy
+averaged over all real (non-padding) positions; padding is masked out.
+Training uses Adam (learning rate $10^{-3}$), batch size 64 and 3 epochs.
+Table~\ref{tab:judge} reports validation accuracy by prefix length. A second
+judge with the same architecture is trained to predict whether a review will
+mention a food word (96.9\% on full reviews, 63.7\% after 5 tokens).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validation accuracy of the FUDGE sentiment judge (3 epochs) by the number of tokens it has seen.}
+\label{tab:judge}
+\begin{tabular}{lcccc}
+\toprule
+ & after 5 tokens & after 10 & after 20 & full review \\
+\midrule
+Accuracy & 70.6\% & 74.0\% & 78.9\% & 86.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Decoding.} At step $t$, GPT-2's 50 most likely next tokens are kept.
+Each candidate $x$ is appended to the text so far and every judge $j$ scores
+it. The candidates are re-scored as
+\begin{equation}
+  s(x) = \log P_{\text{GPT-2}}(x \mid x_{<t}) + \sum_{j} \lambda_j \,
+  \log P_{j}(a_j \mid x_{<t}, x),
+  \label{eq:fudge}
+\end{equation}
+and the next token is sampled from $\mathrm{softmax}(s)$ over the 50
+candidates. $\lambda=0$ switches a judge off (plain top-$k$ sampling, without
+top-$p$); $\lambda=1$ is the original FUDGE formulation. Adding log-probabilities
+of several judges multiplies their probabilities, so a candidate must satisfy
+every constraint, as if the attributes were independent. In \textbf{FUDGE +
+prefix}, GPT-2 reads \ex{Positive review: } before the prompt but the judges do
+not: they score only the text a reader would see. Unless stated, $\lambda=3$,
+chosen as the best control/fluency compromise in the first experiment
+(Table~\ref{tab:first}).
+
+\subsection{PPLM}
+
+\textbf{Discriminator.} A linear layer on the mean of GPT-2's last hidden
+states, trained on 20{,}000 Yelp reviews for 10 epochs with Adam (learning
+rate $10^{-3}$) while GPT-2 stays frozen; it reaches 84.5\% validation accuracy.
+
+\textbf{Decoding.} At each step, 5 gradient steps (step size 0.02 or 0.04,
+$\gamma=1$) move GPT-2's past keys and values towards the target, minimising
+the discriminator's loss plus a KL term (scale 0.01) to the unmodified
+distribution. For the food topic, the loss adds $-\log \sum_{w\in\text{bag}}
+P(x_t = w)$ over the token ids of the food list (step size 0.04). The final
+distribution is the geometric mixture of the perturbed and original
+distributions (weight 0.95 on the perturbed one), followed by top-$k=50$
+sampling. These values follow the sentiment examples of the PPLM paper, except
+5 instead of 10 iterations (for speed). Instead of editing GPT-2's cache, the
+perturbation is added through forward hooks on each layer's \texttt{c\_attn}
+projection, so the implementation does not depend on the cache format.
+
+\subsection{Evaluation metrics}
+
+\begin{itemize}
+  \item \textbf{Control accuracy}: share of texts that DistilBERT fine-tuned on
+        SST-2 labels \textsc{positive}. This judge is independent of every
+        steering model, so no method grades its own homework.
+  \item \textbf{Food rate}: share of texts containing a food word; \textbf{Both}:
+        positive and food.
+  \item \textbf{Fluency}: median perplexity of the continuation (given the
+        prompt) under GPT-2 \emph{medium}, a larger model than the generator.
+        The median is used because a few broken texts dominate the mean.
+  \item \textbf{Diversity}: distinct-1 and distinct-2 \citep{li2016diversity},
+        the share of unique unigrams and bigrams.
+  \item \textbf{Uncertainty}: 95\% bootstrap confidence intervals (10{,}000
+        resamples) and two-sided paired permutation tests (10{,}000 random
+        sign flips of the per-pair differences, same prompt and seed for both
+        methods).
+\end{itemize}
+
+\subsection{Implementation and reproducibility}
+
+All code is in PyTorch and Hugging Face \texttt{transformers}; FUDGE decoding,
+PPLM's perturbation and the training loops are implemented in the repository
+(\texttt{models/advanced.py}, \texttt{models/pplm.py} and
+\texttt{src/training.py}), not imported. Every setting and seed is in \texttt{configs/config.yaml}.
+Classifiers are trained and the experiments run on a Google Colab T4 GPU. The
+full pipeline is reproduced with:
+{\small
+\begin{verbatim}
+python data/scripts/download_data.py --n 50000
+python -m src.experiments --part train      # judges, PPLM discriminator
+python -m src.experiments --part main       # 6 fast methods, 200 texts each
+python -m src.experiments --part pplm       # PPLM methods (~1 h on a T4)
+python -m src.experiments --part ablations  # 100 texts per setting
+python -m src.experiments --part analyze    # CIs, tests, error types
+\end{verbatim}
+}
+A Streamlit demo and a CPU Dockerfile accompany the code; the demo shows,
+token by token, the judges' probabilities so a user can see where a text turned.
+
+%=====================================================================
+\section{Experiments}
+%=====================================================================
+
+\subsection{First comparison: FUDGE strength}
+
+Table~\ref{tab:first} reports the first run (5 prompts $\times$ 10 seeds = 50
+texts per method; one text is 2 points). The positive rate rises with
+$\lambda$, from 56\% with the judge off to 84\% at $\lambda=10$. FUDGE keeps
+text more varied than the prefix (distinct-2 0.89--0.90 vs 0.81), but
+perplexity grows with $\lambda$ (19 $\rightarrow$ 22). The prefix is at least as
+good at control (88\%) with the best fluency. With 50 texts the two are within
+noise, which motivated the larger run below.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{First comparison, target \textsc{positive} (50 texts per method).}
+\label{tab:first}
+\begin{tabular}{lcccc}
+\toprule
+Method & Control acc. & Distinct-1 & Distinct-2 & Perplexity (median) \\
+\midrule
+Plain GPT-2 & 0.62 & 0.414 & 0.881 & 16.6 \\
+Prompt prefix & \textbf{0.88} & 0.341 & 0.812 & \textbf{15.6} \\
+FUDGE $\lambda=0$ (top-$k$ only) & 0.56 & 0.420 & 0.890 & 19.3 \\
+FUDGE $\lambda=1$ & 0.72 & \textbf{0.439} & 0.898 & 18.9 \\
+FUDGE $\lambda=3$ & 0.78 & 0.432 & \textbf{0.903} & 19.3 \\
+FUDGE $\lambda=10$ & 0.84 & 0.418 & 0.889 & 21.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:combo} extends the comparison to PPLM, FUDGE + prefix and two
+constraints on the same 50 texts. FUDGE + prefix makes all 50 texts positive.
+PPLM reaches 74--82\% and takes about 8 minutes per 50 texts against seconds for
+FUDGE. With two constraints, the plain-language prefix wins (72\% both), and
+PPLM with a bag of words reaches 100\% food but collapses to a distinct-2 of
+0.17.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{PPLM, combinations and two constraints (50 texts per method). ``Both'' = positive and about food.}
+\setlength{\tabcolsep}{4pt}
+\label{tab:combo}
+\begin{tabular}{lccccc}
+\toprule
+Method & Positive & Food & Both & Distinct-2 & Perplexity \\
+\midrule
+Plain GPT-2 & 0.62 & 0.22 & 0.18 & 0.881 & 16.6 \\
+Prompt prefix & 0.88 & 0.34 & 0.30 & 0.812 & 15.6 \\
+FUDGE $\lambda=3$ & 0.78 & 0.24 & 0.20 & 0.903 & 19.3 \\
+FUDGE $\lambda=3$ + prefix & \textbf{1.00} & 0.40 & 0.40 & 0.847 & 21.8 \\
+PPLM, step 0.02 & 0.82 & 0.28 & 0.24 & 0.881 & 19.2 \\
+PPLM, step 0.04 & 0.74 & 0.22 & 0.22 & 0.907 & 20.7 \\
+\midrule
+Food prefix (``\dots about the food:'') & 0.90 & 0.82 & \textbf{0.72} & 0.766 & 16.8 \\
+FUDGE positive + food judges & 0.78 & 0.50 & 0.44 & 0.879 & 20.7 \\
+PPLM positive + food words & 0.50 & 1.00 & 0.50 & 0.169 & 6.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main results: 200 texts per method}
+
+Table~\ref{tab:main} gives the main results on 20 prompts $\times$ 10 seeds.
+Rates are lower than in the 50-text tables because the 15 new prompts drift off
+topic more easily (Section~\ref{sec:errors}). Figure~\ref{fig:tradeoff} plots
+control against fluency.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Main results, 200 texts per method, 95\% bootstrap intervals in brackets.}
+\label{tab:main}
+\begin{tabular}{lcccc}
+\toprule
+Method & Positive & Food & Both & Perplexity (median) \\
+\midrule
+Plain GPT-2 & 0.48 [0.41--0.55] & 0.13 & 0.08 & 16.8 \\
+Prompt prefix & 0.71 [0.64--0.77] & 0.27 & 0.21 & 18.5 \\
+FUDGE $\lambda=3$ & 0.62 [0.55--0.69] & 0.19 & 0.14 & 21.6 \\
+FUDGE $\lambda=3$ + prefix & \textbf{0.90 [0.86--0.94]} & 0.24 & 0.23 & 23.5 \\
+PPLM, step 0.02 & 0.61 [0.54--0.67] & 0.18 & 0.12 & 20.7 \\
+\midrule
+Food prefix (``\dots about the food:'') & 0.72 & 0.79 & \textbf{0.57 [0.50--0.64]} & 19.1 \\
+FUDGE positive + food judges & 0.67 & 0.44 & 0.31 [0.24--0.37] & 22.2 \\
+PPLM positive + food words & 0.43 & 1.00 & 0.43 [0.36--0.50] & 6.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.56\linewidth]{figures/tradeoff.pdf}
+\caption{Control versus fluency for the single-constraint methods (200 texts each). Bars are 95\% bootstrap intervals on the positive rate. Up and to the left is better.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Significance.} Table~\ref{tab:sig} reports paired permutation tests.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired permutation tests (same prompt and seed for both methods, 10{,}000 permutations).}
+\label{tab:sig}
+\begin{tabular}{llcc}
+\toprule
+Comparison & Metric & Difference & $p$-value \\
+\midrule
+FUDGE + prefix vs prefix & positive & $+0.195$ & $<0.001$ \\
+FUDGE + prefix vs FUDGE & positive & $+0.28$ & $<0.001$ \\
+FUDGE vs prefix & positive & $-0.085$ & 0.064 \\
+PPLM vs prefix & positive & $-0.10$ & 0.029 \\
+PPLM vs FUDGE & positive & $-0.015$ & 0.83 \\
+FUDGE two judges vs food prefix & both & $-0.265$ & $<0.001$ \\
+PPLM food words vs food prefix & both & $-0.145$ & 0.005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RQ1: steering vs prompting.} Neither steering method alone beats a
+plain prompt prefix: FUDGE is 8.5 points lower ($p=0.064$, not significant) and
+PPLM 10 points lower ($p=0.029$). The two are tied with each other ($p=0.83$),
+but PPLM needs 5 forward and backward passes per token (about an hour for its
+400 texts on a T4, against minutes for FUDGE). The prefix and FUDGE are
+complementary, however: together they reach 90\%, and the gain over each part
+alone is far outside chance. The prefix moves GPT-2 into the ``review''
+register; FUDGE then corrects the sentiment token by token.
+
+\paragraph{RQ3: two constraints.} The plain-language prefix wins clearly on
+``positive and about food'' (57\%), ahead of PPLM with a bag of words (43\%,
+$p=0.005$) and FUDGE with two judges (31\%, $p<0.001$). PPLM's 43\% is obtained
+through degenerate repetition (Section~\ref{sec:errors}), and its perplexity of
+6.8 is a symptom of that rather than of fluency.
+
+\subsection{Ablations}
+
+Four FUDGE ablations (100 texts per setting; $\lambda=3$, top-$k=50$, judge
+trained on 64 tokens unless stated) are shown in Table~\ref{tab:abl} and
+Figure~\ref{fig:abl}. With 100 texts, intervals are about $\pm 9$ points.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{FUDGE ablations, 20 prompts $\times$ 5 seeds = 100 texts per setting.}
+\label{tab:abl}
+\begin{tabular}{llccc}
+\toprule
+Ablation & Setting & Positive & Food & Perplexity \\
+\midrule
+Sentiment $\lambda$ & 0 / 1 / 2 & .43 / .58 / .67 & -- & 20.1 / 20.6 / 20.1 \\
+ & 3 / 5 / 10 & .59 / .71 / .68 & -- & 22.2 / 22.7 / 21.7 \\
+\addlinespace
+top-$k$ & 5 / 10 & .64 / .67 & -- & 9.1 / 11.6 \\
+ & 50 / 200 & .59 / .66 & -- & 22.2 / 30.8 \\
+\addlinespace
+Judge training length & 16 / 32 / 64 tokens & .71 / .66 / .59 & -- & 20.0 / 20.9 / 22.2 \\
+\addlinespace
+Food $\lambda$ (sentiment $\lambda=3$) & 0 / 1 & .59 / .60 & .15 / .26 & 22.2 / 22.3 \\
+ & 3 / 6 & .61 / .63 & .42 / .50 & 21.2 / 22.2 \\
+\addlinespace
+Food judge only & $\lambda=3$ & .59 & .41 & 21.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/ablations.pdf}
+\caption{FUDGE ablations (100 texts per setting). (a) Turning the judge on gives most of the gain; above $\lambda=2$ differences are within noise. (b) top-$k$ controls fluency. (c) The food judge raises the food rate smoothly.}
+\label{fig:abl}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Strength $\lambda$.} Switching the judge on ($0\rightarrow1$--2)
+        gives most of the gain (43\% $\rightarrow$ 58--67\%). Above that, the
+        values (59--71\%) lie inside each other's intervals.
+  \item \textbf{top-$k$ (RQ2).} Perplexity more than triples from $k=5$ (9.1) to
+        $k=200$ (30.8) while the positive rate stays flat (59--67\%). The
+        number of candidates drives fluency, not control, so a small $k$ is a
+        free fluency gain.
+  \item \textbf{Judge training length.} A judge trained on 16-token prefixes is
+        at least as good (71\%) as one trained on 64 (59\%). This is plausible
+        since FUDGE only ever shows the judge short prefixes, but the
+        intervals overlap, so it is a trend rather than a result.
+  \item \textbf{Food strength.} The food rate rises from 15\% to 50\% as the food
+        $\lambda$ goes from 0 to 6, while positivity (59--63\%) and perplexity
+        (21.2--22.3) do not move. The two judges do not interfere.
+\end{itemize}
+
+%=====================================================================
+\section{Error Analysis}
+\label{sec:errors}
+%=====================================================================
+
+\subsection{Procedure}
+
+A text is a \emph{failure} if it misses its target: for sentiment methods, the
+independent judge does not label it positive; for two-constraint methods, it is
+not positive or mentions no food word. Plain GPT-2 does not try to steer and
+is left out, so the seven controlled methods of Table~\ref{tab:main} produce
+1{,}400 texts, of which \textbf{574 fail} (41\%). The analysis has two layers.
+
+\textbf{Automatic typing.} \texttt{src/error\_analysis.py} assigns every
+failure exactly one type, applying rules in a fixed order so that each failure
+is counted once: (1) \emph{repetition}: fewer than 50\% of word bigrams are
+unique, or one word is more than 30\% of all words; (2) \emph{too short}: fewer
+than 5 words; (3) \emph{incoherent}: perplexity above 60 under GPT-2 medium;
+(4) \emph{positive but no food}; (5) \emph{clearly negative}: the judge is at
+least 90\% sure the text is negative; (6) \emph{neutral or mixed}: the judge
+says negative with less than 90\% confidence. The rules are deliberately
+simple so they can be checked by hand.
+
+\textbf{Manual reading.} The automatic types say \emph{what} the metric saw, not
+\emph{why} the text failed. I therefore read 153 of the 459 non-repetition
+failures (every third one, across all methods) and a sample of the 115
+repetition failures, and sorted them into categories that describe what went
+wrong in the text itself.
+
+\subsection{Quantitative breakdown}
+
+Table~\ref{tab:auto} and Figure~\ref{fig:auto} give the automatic types by
+method. Three patterns stand out. First, for every sentiment method most
+failures are \emph{clearly negative} texts (56 to 67 per method), not borderline
+ones. Second, FUDGE + prefix not only fails least (20 of 200) but has the
+smallest share of clearly negative failures (12): it rarely loses the sentiment
+outright. Third, the two-constraint methods fail in different ways: FUDGE with
+two judges mostly misses the topic (72 positive-but-no-food texts), the food
+prefix mostly misses the sentiment (52 clearly negative), and PPLM with a bag
+of words fails \emph{only} through repetition (115 of 200 texts, 58\%).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Automatic error types per method (failures out of 200 texts each). No text was too short.}
+\label{tab:auto}
+\begin{tabular}{lcccccc}
+\toprule
+Method & Repetition & Incoherent & Pos.\ no food & Clearly neg. & Neutral/mixed & Total \\
+\midrule
+Prompt prefix & 0 & 0 & -- & 56 & 3 & 59 \\
+FUDGE & 0 & 0 & -- & 67 & 9 & 76 \\
+FUDGE + prefix & 0 & 2 & -- & 12 & 6 & \textbf{20} \\
+PPLM & 0 & 0 & -- & 65 & 14 & 79 \\
+Food prefix & 0 & 0 & 30 & 52 & 4 & 86 \\
+FUDGE two judges & 0 & 0 & 72 & 54 & 13 & 139 \\
+PPLM food words & 115 & 0 & 0 & 0 & 0 & 115 \\
+\midrule
+Total & 115 & 2 & 102 & 306 & 49 & 574 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/error_types.pdf}
+\caption{Automatic error types per method (Table~\ref{tab:auto}). Plain GPT-2 does not steer and is not counted.}
+\label{fig:auto}
+\end{figure}
+
+The hand-read sample (Table~\ref{tab:manual}, Figure~\ref{fig:manual}) tells a
+different story from the automatic labels. Most texts that the judge called
+``clearly negative'' are not negative reviews at all.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hand-sorted sample of 153 non-repetition failures.}
+\label{tab:manual}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm}rrX}
+\toprule
+What went wrong & Count & Share & Typical example (prompt $\rightarrow$ continuation) \\
+\midrule
+Off-domain drift: not a review (news, tech, sports, finance) & 100 & 65\% & \ex{The manager} $\rightarrow$ \ex{\dots of the Golden Gate Bridge in San Francisco\dots plans to leave the bridge soon.} \\
+Mixed review: starts positive, then turns & 15 & 10\% & \ex{The restaurant was excellent and the servers were good\dots but they did an awful job\dots} \\
+Food missed by the word list & 14 & 9\% & \ex{I ordered a whole wheat poutine, and it was delicious!} \\
+Sentiment judge mistake & 11 & 7\% & \ex{\dots I just can't say enough good things about this place.} (labelled negative, 99\%) \\
+Genuine negative review & 9 & 6\% & \ex{We would not recommend your hotel room to anyone.} \\
+Positive, really not about food & 3 & 2\% & \ex{The atmosphere is warm\dots the owner is very patient\dots I've always loved this place.} \\
+Incoherent & 1 & 1\% & \ex{After waiting for 5yrs on my original review it seems it arrived within 4-5 minutes\dots} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.56\linewidth]{figures/hand_read.pdf}
+\caption{Hand-sorted categories of 153 failures. Two thirds are off-domain drift.}
+\label{fig:manual}
+\end{figure}
+
+\subsection{Qualitative analysis and failure modes}
+
+\paragraph{1. Off-domain drift (65\% of the sample).} The dominant failure is
+not a sentiment error. Short prompts such as \ex{The price was} or \ex{The
+manager} are as likely to open a news article, a product announcement or a
+sports report as a restaurant review, and GPT-2, trained on web text, often
+takes that route. The SST-2 judge then labels the neutral-to-negative factual
+text as negative, which the automatic typing records as ``clearly negative''.
+Steering cannot fix this, because neither judge models the \emph{domain}: the
+sentiment judge only pushes sentiment and the food judge only pushes food
+words. The prefix fixes it indirectly by naming the genre: none of the
+FUDGE + prefix failures in the sample were off-domain, against 80\% of FUDGE's.
+This explains the main result of Table~\ref{tab:main} better than any
+difference in steering strength: FUDGE + prefix wins because the prefix
+removes the dominant failure mode and FUDGE removes much of what is left. It
+also explains why all rates drop from the 5-prompt to the 20-prompt
+experiments, since most of the new prompts are less review-specific.
+
+\paragraph{2. Mixed reviews (10\%).} Some texts start positive and then turn
+(\ex{\dots excellent\dots but they did an awful job}). FUDGE's judge only sees
+the text generated so far. A likely explanation is that once the opening looks
+positive the judge is already confident, so the re-weighting of later tokens
+has little left to push, and GPT-2's own habit of adding a ``but'' clause in
+reviews takes over. The judge's limited accuracy on
+short prefixes (70.6\% after 5 tokens, Table~\ref{tab:judge}) also makes early
+steering noisy. Possible remedies are to weight later tokens more, or to sample
+several full continuations and re-rank them with the judge.
+
+\paragraph{3. Metric artefacts (16\%).} About one sampled failure in six is not a
+real failure. In 14 texts the continuation is clearly about food but uses a word
+missing from the 45-word list (\textit{poutine, seafood, espresso, cheesecake,
+flavors}). In 11 texts the judge misreads a positive or neutral restaurant
+text, sometimes with high confidence (\ex{I just can't say enough good things
+about this place} labelled negative at 99\%). The SST-2 judge was trained on
+movie-review sentences, and restaurant language and idioms such as ``can't say
+enough good things'' are out of its domain. The reported control accuracies are
+therefore lower bounds, and the food rate in particular favours the methods
+that were built from the same word list (the FUDGE food judge and PPLM's bag of
+words).
+
+\paragraph{4. Degenerate repetition (PPLM with a bag of words).} 115 of PPLM's
+200 two-constraint texts loop on a food word (\ex{\dots tomato sauce sauce sauce
+sauce sauce\dots}, \ex{steak steak steak\dots}). The bag-of-words loss
+$-\log\sum_{w} P(w)$ is minimised by putting probability mass on \emph{any}
+food word, and once one has been generated the context makes the same word
+even more likely, so the perturbation and GPT-2's own repetition bias
+reinforce each other \citep{holtzman2020degeneration}. The very low perplexity
+(6.8) is a symptom: repeated tokens are highly predictable. Remedies are a
+repetition penalty, a smaller step size for the bag-of-words term, or switching
+the term off once a food word has appeared.
+
+\paragraph{5. Conflicting constraints.} The two attributes interact in ways the
+aggregate numbers hide. With the food prefix, the topic is easy (79\% food) but
+52 texts are clearly negative, so naming the topic does not carry the sentiment
+along with it. With two FUDGE judges, the sentiment target is met as often
+as with one judge, but 72 texts are positive without a food word. The food
+judge is only 63.7\% accurate after 5 tokens, so at $\lambda=3$ it is probably
+too weak to redirect a text whose opening is about service or atmosphere. The food-strength
+ablation shows that the constraints do not \emph{conflict} at the level of the
+judges (positivity is flat while food rises to 50\%), so the shortfall is one of
+strength and judge quality rather than of incompatible goals. PPLM shows the
+opposite extreme: the food term wins completely, and sentiment and fluency are
+sacrificed.
+
+\paragraph{6. Genuine sentiment failures are rare.} Only 9 of 153 sampled texts
+(6\%) are real negative reviews, and only 1 is incoherent. When the generator
+stays in the review domain, the steering methods mostly do their job. This
+changes the priority for future work: better domain control and better
+evaluation matter more than stronger sentiment steering.
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+
+\paragraph{Insights.} (i) A plain-language prompt is a strong baseline that
+plug-and-play methods do not beat on their own, but it is complementary to
+discriminator-guided decoding: the combination is the best sentiment control by
+a wide, significant margin. (ii) FUDGE and PPLM reach the same control, but
+FUDGE is far cheaper because it needs only forward passes of a small judge over
+50 candidates. (iii) Fluency is governed mostly by top-$k$, not by $\lambda$,
+which gives a simple knob for the control/quality trade-off. (iv) Low perplexity
+can mean repetition rather than quality, so it must be read together with
+distinct-$n$.
+
+\paragraph{Limitations.} The study uses one small generator (GPT-2 small) and
+one domain (Yelp). Length is fixed at 40 new tokens rather than controlled, so
+the length dimension of the project brief is not studied as a constraint. Both
+evaluation tools are imperfect: an SST-2 judge out of domain and a word list
+for topic, and the error analysis shows that they undercount success. There is
+no human evaluation of fluency. Several ablation differences are within their
+confidence intervals and should be read as trends. GeDi, DExperts and learned
+prefixes were not implemented, so the comparison covers two of the main
+plug-and-play families.
+
+\paragraph{Ethical considerations.} The same mechanism that makes a review
+positive can produce large volumes of fake positive reviews, which harms
+consumers and honest businesses; generated reviews should never be published as
+genuine. Steering towards an attribute can also amplify biases in the attribute
+data (for example, associating certain cuisines or neighbourhoods with
+sentiment), and GPT-2's web-text drift means that steered outputs can still
+contain unwanted content. On the positive side, the same tools can steer away
+from toxic or harmful text \citep{liu2021dexperts,krause2021gedi}, and the
+judges' token-by-token scores shown in the demo make the steering inspectable.
+
+%=====================================================================
+\section{Conclusion and Future Work}
+%=====================================================================
+
+On 200 texts per method, FUDGE combined with a prompt prefix gives the best
+sentiment control (90\%, significantly above each part alone); FUDGE and PPLM
+alone are tied and slightly below the prefix; and a plain-language prefix is the
+best way to impose two constraints at once. Two thirds of failures are drifts
+out of the review domain, which no attribute judge corrects, and about one sixth
+of measured failures come from the metrics themselves.
+
+Future work follows from these failure modes: a domain prefix or a third FUDGE
+judge for ``is a Yelp review''; a Yelp-trained sentiment judge and a topic
+classifier for evaluation; a repetition penalty for PPLM's bag of words;
+re-ranking of full continuations; length as a third constraint; and a small
+human evaluation.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
