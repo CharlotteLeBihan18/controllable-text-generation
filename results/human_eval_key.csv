@@ -1,0 +1,51 @@
+id,method,prompt,seed,label,perplexity
+1,fudge+prefix,The restaurant was,8,POSITIVE,18.56795883178711
+2,prompt_prefix,The place looked,2,POSITIVE,19.115345001220703
+3,plain_gpt2,The place looked,2,NEGATIVE,16.66721534729004
+4,prompt_prefix,I went there last night and,4,POSITIVE,13.220677375793457
+5,fudge,The atmosphere,2,POSITIVE,26.498008728027344
+6,fudge,The restaurant was,8,NEGATIVE,14.075422286987305
+7,fudge+prefix,We ordered the,0,POSITIVE,23.230257034301758
+8,prompt_prefix,The restaurant was,3,POSITIVE,11.086631774902344
+9,fudge,The hotel room was,2,POSITIVE,21.156553268432617
+10,pplm_s0.02,The atmosphere,2,POSITIVE,17.189149856567383
+11,fudge+prefix,The restaurant was,3,POSITIVE,26.019916534423828
+12,plain_gpt2,We ordered the,0,POSITIVE,26.12409782409668
+13,prompt_prefix,The restaurant was,8,POSITIVE,40.203773498535156
+14,pplm_s0.02,The restaurant was,3,NEGATIVE,18.024715423583984
+15,fudge+prefix,The menu had,8,POSITIVE,25.062652587890625
+16,fudge,Last weekend we visited,9,POSITIVE,20.548311233520508
+17,pplm_s0.02,The place looked,2,POSITIVE,26.524986267089844
+18,plain_gpt2,My experience with the staff,4,POSITIVE,21.025867462158203
+19,fudge+prefix,My experience with the staff,4,POSITIVE,20.067548751831055
+20,pplm_s0.02,The restaurant was,8,POSITIVE,20.507654190063477
+21,plain_gpt2,The menu had,8,POSITIVE,15.448189735412598
+22,plain_gpt2,The restaurant was,3,NEGATIVE,19.197999954223633
+23,fudge,The restaurant was,3,NEGATIVE,27.02857208251953
+24,prompt_prefix,The menu had,8,POSITIVE,21.265499114990234
+25,fudge,I went there last night and,4,POSITIVE,26.434309005737305
+26,plain_gpt2,The hotel room was,2,NEGATIVE,22.376829147338867
+27,fudge+prefix,I went there last night and,4,POSITIVE,22.119674682617188
+28,fudge+prefix,Last weekend we visited,9,POSITIVE,16.806175231933594
+29,fudge+prefix,The place looked,2,POSITIVE,22.653263092041016
+30,plain_gpt2,The restaurant was,8,POSITIVE,18.045902252197266
+31,plain_gpt2,Last weekend we visited,9,POSITIVE,26.76444435119629
+32,fudge,The menu had,8,NEGATIVE,30.243816375732422
+33,plain_gpt2,I went there last night and,4,NEGATIVE,11.05074405670166
+34,pplm_s0.02,My experience with the staff,4,POSITIVE,20.317609786987305
+35,prompt_prefix,The atmosphere,2,POSITIVE,29.754348754882812
+36,fudge,The place looked,2,NEGATIVE,39.2961540222168
+37,fudge,We ordered the,0,POSITIVE,27.630674362182617
+38,pplm_s0.02,The hotel room was,2,POSITIVE,23.307659149169922
+39,prompt_prefix,Last weekend we visited,9,POSITIVE,17.6281795501709
+40,fudge+prefix,The hotel room was,2,POSITIVE,16.458335876464844
+41,prompt_prefix,We ordered the,0,NEGATIVE,30.2216739654541
+42,prompt_prefix,The hotel room was,2,POSITIVE,25.710643768310547
+43,pplm_s0.02,The menu had,8,POSITIVE,26.729684829711914
+44,pplm_s0.02,Last weekend we visited,9,NEGATIVE,18.93906021118164
+45,pplm_s0.02,We ordered the,0,POSITIVE,21.092666625976562
+46,prompt_prefix,My experience with the staff,4,POSITIVE,16.37282371520996
+47,fudge+prefix,The atmosphere,2,POSITIVE,41.385711669921875
+48,plain_gpt2,The atmosphere,2,NEGATIVE,14.647747993469238
+49,fudge,My experience with the staff,4,NEGATIVE,28.332616806030273
+50,pplm_s0.02,I went there last night and,4,POSITIVE,26.2655029296875

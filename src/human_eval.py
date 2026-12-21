@@ -97,8 +97,10 @@ def analyze(sheet: pd.DataFrame, key: pd.DataFrame) -> dict[str, pd.DataFrame | 
         ``{"per_method": table, "judge_accuracy", "judge_kappa", "fluency_spearman"}``.
     """
     df = key.merge(sheet[["id", "fluency", "positive", "review"]], on="id")
+    yes_no = {"yes": 1, "y": 1, "no": 0, "n": 0}
     for column in ("fluency", "positive", "review"):
-        df[column] = pd.to_numeric(df[column])
+        df[column] = pd.to_numeric(df[column].map(
+            lambda v: yes_no.get(str(v).strip().lower(), v)))
     rows = []
     for method in METHODS:
         g = df[df["method"] == method]

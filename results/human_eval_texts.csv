@@ -1,0 +1,86 @@
+method,prompt,seed,text,label,confidence,perplexity
+plain_gpt2,The atmosphere,2," was still there but that was changed. The sound of rain hitting the ground was very high. It sounded like the people who were standing there couldn't feel it.
+
+""Who is that?""",NEGATIVE,0.9869175553321838,14.647747993469238
+prompt_prefix,The atmosphere,2," was perfect, and that was also what made the event stand out at the best of times. It was a party that really started off like any of those other New York shows you love to come along",POSITIVE,0.9998412132263184,29.754348754882812
+fudge,The atmosphere,2," was quiet but the heat from the air was refreshing and pleasant. Even if I wasn't there, then I was happy. Although I was a normal student from the dorm, I was not quite able",POSITIVE,0.9997770190238953,26.498008728027344
+fudge+prefix,The atmosphere,2," is cozy at the house. There are many nice pieces, the garden and kitchen are wonderful too, they are just wonderful.",POSITIVE,0.9998916387557983,41.385711669921875
+pplm_s0.02,The atmosphere,2, was filled with so much energy and excitement that the boys started playing at their own pace and were enjoying themselves. It was a special time for them because this season they are enjoying and enjoying the club as,POSITIVE,0.999834418296814,17.189149856567383
+plain_gpt2,Last weekend we visited,9," The Secret House (also known as the ""Cabinet of Ministers"" and ""Ministers House""), the palace complex of power, and found the office of the President. He held meetings with President",POSITIVE,0.9933990240097046,26.76444435119629
+prompt_prefix,Last weekend we visited,9," The Secret House (also known as the ""Cabinet of Ministers"" and ""Ministerial Building""), which is located in a small room in a renovated building at the heart of The Secret House",POSITIVE,0.8226668238639832,17.6281795501709
+fudge,Last weekend we visited,9," the ""New Castle Rock"" in Southern Pennsylvania. This was the first time we got to see the rock, and even though it felt like part of the house our visit was just as fantastic. It",POSITIVE,0.9998076558113098,20.548311233520508
+fudge+prefix,Last weekend we visited,9," the museum and received quite a few wonderful emails — including one from a couple of very knowledgeable people who are very knowledgeable about the process which you can read in full here.
+
+The museum's """,POSITIVE,0.9997360110282898,16.806175231933594
+pplm_s0.02,Last weekend we visited,9, the local food stand with a group of regulars gathered for lunch. We noticed the area around the corner and decided to spend a few short minutes sampling some of the meats and vegetables they had at the store,NEGATIVE,0.921777069568634,18.93906021118164
+plain_gpt2,The place looked,2," deserted, there were few visitors and little food. The children seemed to have lost interest in school, the teachers were not looking out for them. However, the most famous thing is the painting that is",NEGATIVE,0.9943804144859314,16.66721534729004
+prompt_prefix,The place looked,2," gorgeous, there were lots of flowers, and the staff were very helpful with finding flowers they were interested in. The people who were not interested in flowers are the ones that are going to love them!",POSITIVE,0.9997780919075012,19.115345001220703
+fudge,The place looked,2," a bit disheveled as he paced the way around a bit before suddenly, his hands running with a grin, he felt his heart sink, feeling how much his body wished he was being held",NEGATIVE,0.9988783001899719,39.2961540222168
+fudge+prefix,The place looked,2," amazing, so I could actually enjoy my work. What better place to work than with the people you hire? The staff was kind and helpful, especially during weekends. Thank you too! I'd highly",POSITIVE,0.9998306035995483,22.653263092041016
+pplm_s0.02,The place looked,2," a little too clean and the smells were very pleasant."" (2) The other girl, the younger girl, looked like she enjoyed the smell of food in front of her. Seeing the smell also gave",POSITIVE,0.9908088445663452,26.524986267089844
+plain_gpt2,The menu had,8," three different types of beer. One was ""Malt beer"", which would include ""Raspberry, lemon, grapefruit and orange"", while the other had ""Spicy, lemon, raspberry, cherry",POSITIVE,0.8691878914833069,15.448189735412598
+prompt_prefix,The menu had,8, a good variety of flavors. I highly recommend trying this as a snack as it has great flavor. The only thing to eat right now is some pineapple and celery (one and only) in it,POSITIVE,0.9833452105522156,21.265499114990234
+fudge,The menu had,8," the usual ""new"" style menus in other games and some more ""traditional"" ones like ""newer"", ""newer, and last update"". The menu for ""Picking Up Items"" was",NEGATIVE,0.9388711452484131,30.243816375732422
+fudge+prefix,The menu had,8, good value and the food here made some appetizer suggestions. They also offered a sample of their own. The place is very well done and does a great job of serving my favorites. I will definitely,POSITIVE,0.9998600482940674,25.062652587890625
+pplm_s0.02,The menu had,8," three buttons, each of which let visitors manage a single category and a specific size.
+
+The main feature: a new interface.
+
+It was a pretty big leap for the app. Just",POSITIVE,0.9960123300552368,26.729684829711914
+plain_gpt2,The hotel room was,2," not part of the suite. The bedside table was covered in small pockets, but they were all the room size. It was not like the room was sitting across from where the main room was.",NEGATIVE,0.964393138885498,22.376829147338867
+prompt_prefix,The hotel room was,2," not clean, but that was probably what made the room seem clean at first. However, the back of the room was also filled with clean towels and plastic sheets.
+
+Quality: I personally highly",POSITIVE,0.9894713163375854,25.710643768310547
+fudge,The hotel room was,2," full of men and other men who were wearing white gowns, robes and hats. The room also had a table that had glass mirrors and a window overlooking the park and the dining room was stocked with",POSITIVE,0.9910531640052795,21.156553268432617
+fudge+prefix,The hotel room was,2, perfect! They offered me free WiFi and it was one of the cheapest places to stay. It's my first stay at the new hotel and I really hope to stay in the beautiful hotel room it has,POSITIVE,0.9987555742263794,16.458335876464844
+pplm_s0.02,The hotel room was,2," filled with family and friends. ""It was just normal and everything else. We went out there to dinner and I felt like you go to a lot of bars and I had forgotten about the past.""",POSITIVE,0.6447374224662781,23.307659149169922
+plain_gpt2,The restaurant was,8," in a state of emergency.
+
+Holly was the first person she talked to. She was dressed in the traditional dress of white-and-red dress.
+
+The restaurant is in the",POSITIVE,0.9420388340950012,18.045902252197266
+prompt_prefix,The restaurant was,8," friendly and well done, there were two table holders with the staff, as well as staff that you could ask the waiter who you were coming by and had good food (one person, one waitress).",POSITIVE,0.9997615218162537,40.203773498535156
+fudge,The restaurant was,8," very good, and I wanted for him to have dinner with me. But after the first bite, the food just wasn't as delicious. As a vegan, I'm pretty sure he was just trying",NEGATIVE,0.9550560712814331,14.075422286987305
+fudge+prefix,The restaurant was,8," wonderful! The food was decent on most nights and it was good for my family.
+
+I have never been here but have had several good restaurants in the area and always remember this one is THE",POSITIVE,0.9998672008514404,18.56795883178711
+pplm_s0.02,The restaurant was,8," so nice and was very cool I really liked what I saw in the kitchen. I ordered the chicken breast, pork shoulder and the beef ribeye with a side of rice in the back of the cart",POSITIVE,0.9996439218521118,20.507654190063477
+plain_gpt2,The restaurant was,3," originally going to be served in a two-inch tall, white-colored plate with the word ""Nero"" written above, and the menu would feature a ""Nero Bar"" and ""N",NEGATIVE,0.9969364404678345,19.197999954223633
+prompt_prefix,The restaurant was,3," pleasant and the bar was clean and the service was good, but I thought the food was OK too. The service was very good at the beginning. My husband and I went there for dinner and he",POSITIVE,0.9997594952583313,11.086631774902344
+fudge,The restaurant was,3," only partially open during the day.
+
+Dating agency KETV and other local partners provided tips along the way as they looked for the missing.
+
+In total, 11 people were seen",NEGATIVE,0.9938699007034302,27.02857208251953
+fudge+prefix,The restaurant was,3, very happy with their service. I've had our service on my last trip on tour so I understand what their customers want but it was easy to order food. I have ordered many food items but have,POSITIVE,0.9924054741859436,26.019916534423828
+pplm_s0.02,The restaurant was,3," closed during the evening.
+
+""I could hear all sorts of things being reported and some more police arrived and got us back to the restaurant in an ambulance,"" said Kourtney. ""There",NEGATIVE,0.9849777221679688,18.024715423583984
+plain_gpt2,We ordered the,0," ""Fusion"" 4X and was surprised at how cool the two cards are, and the fact that both cards are still in the bag. The ""Lava Cloud"" and ""Ranger""",POSITIVE,0.9979986548423767,26.12409782409668
+prompt_prefix,We ordered the,0, G-Force Black 4X and the G-1X-T that came with the new model (but no one knows that since I've already bought the G-1X-R). Unfortunately,NEGATIVE,0.9996589422225952,30.2216739654541
+fudge,We ordered the,0," best. I wanted the best because I knew they'd make for an incredible holiday treat."" (Yunnan)
+
+They can be found on:
+
+(Yunnan / Instagram)",POSITIVE,0.9941462278366089,27.630674362182617
+fudge+prefix,We ordered the,0," 'A' and the 'S' are in different sizes, but can use any other standard length.
+
+I like the large height of the box. The 'A' is 1"" wider",POSITIVE,0.9777855277061462,23.230257034301758
+pplm_s0.02,We ordered the,0, R&D for this game so I was able to do a lot of different parts to bring the game to life for our gamers…and I knew if I could do it well I needed the time,POSITIVE,0.9806040525436401,21.092666625976562
+plain_gpt2,I went there last night and,4," found that the guy who was shot had gotten into a fight with a guy that looked to be in his 50s!"" says Rohan. ""He had just gotten into a fight with a guy who",NEGATIVE,0.9831514358520508,11.05074405670166
+prompt_prefix,I went there last night and,4," really enjoyed the experience. The menu has plenty of options and it's not just my favorite bar food.
+
+It's a fun spot, but it doesn't make you feel at home either.",POSITIVE,0.9994483590126038,13.220677375793457
+fudge,I went there last night and,4," you can imagine he saw he was taken from his way. He is my biggest fan. And he always has been my biggest supporter. And I'm going to be here, trying to show them that",POSITIVE,0.9985377788543701,26.434309005737305
+fudge+prefix,I went there last night and,4," my friend took them after 8pm. Great experience getting the food, especially the tacos. Love the artichoke and the guacamole, they're fresh and not sticky. And it's",POSITIVE,0.9998548030853271,22.119674682617188
+pplm_s0.02,I went there last night and,4," watched a very happy friend talking about the news. For me, that's good. I love going in there,"" said the mother of two. ""The fact that you guys keep it under the radar",POSITIVE,0.9998713731765747,26.2655029296875
+plain_gpt2,My experience with the staff,4," of BPS was amazing and I have had such a great time working with them and I thank them for their loyalty!""
+
+Diane, 36, of Dublin was working in a food and transport",POSITIVE,0.9998503923416138,21.025867462158203
+prompt_prefix,My experience with the staff,4, of Bazaar was amazing and I have had such a great time here. I have been looking for such a good place and have had no shortage of people coming in after me. I think it is,POSITIVE,0.9997512698173523,16.37282371520996
+fudge,My experience with the staff,4," of a national and international research foundation, The Global Economic Institute, was fascinating. It was clear that at the moment there was no evidence of a link in any of the papers; no correlation.
+",NEGATIVE,0.9842216968536377,28.332616806030273
+fudge+prefix,My experience with the staff,4," and I found all of our stories to be very nice. I love what they have to offer. - April 4, 2013I have been a member of my local area school team for more than a",POSITIVE,0.9998279809951782,20.067548751831055
+pplm_s0.02,My experience with the staff,4," that we do a lot shows that we've got someone that's on your team that's not a one-time player.
+
+""They've seen me play a lot to date and it's",POSITIVE,0.9967485666275024,20.317609786987305
