@@ -101,10 +101,27 @@ def run_fudge(config: dict, generator: GPT2Generator | None = None) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.DataFrame:
-    """Generate texts with every method, on the usual prompts and seeds.
+def load_steering_models(config: dict, generator: GPT2Generator) -> dict:
+    """Load the trained FUDGE judges and PPLM discriminator.
 
-    Methods (50 texts each with 5 prompts x 10 seeds):
+    Returns:
+        ``{"pos_judge", "food_judge", "disc", "food_ids"}``.
+    """
+    device = generator.device
+    tok = generator.tokenizer
+    f, p = config["fudge"], config["pplm"]
+    sizes = {"emb_dim": f["emb_dim"], "hidden_dim": f["hidden_dim"]}
+    return {
+        "pos_judge": load_judge(f["judge_path"], len(tok), device, **sizes),
+        "food_judge": load_judge(f["topic_judge_path"], len(tok), device, **sizes),
+        "disc": load_discriminator(p["discriminator_path"],
+                                   generator.model.config.n_embd, device),
+        "food_ids": bow_token_ids(tok, FOOD_WORDS),
+    }
+
+
+def build_methods(config: dict, generator: GPT2Generator, models: dict) -> dict:
+    """Every generation method, as a function ``(prompt, seed) -> continuation``.
 
     * ``plain_gpt2``, ``prompt_prefix``: the two baselines.
     * ``fudge``: FUDGE, positive judge, λ = ``combo_strength``.
@@ -116,20 +133,15 @@ def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.
 
     Args:
         config: Settings loaded from ``configs/config.yaml``.
-        generator: An already loaded GPT-2 (loaded here if None).
+        generator: A loaded GPT-2.
+        models: Output of :func:`load_steering_models`.
 
     Returns:
-        A table with one row per text: method, prompt, seed, text.
+        A dict from method name to function, in the order above.
     """
-    device = get_device()
-    generator = generator or GPT2Generator(config["model"]["name"], device)
-    tok = generator.tokenizer
     f, p, gen = config["fudge"], config["pplm"], config["generation"]
-    sizes = {"emb_dim": f["emb_dim"], "hidden_dim": f["hidden_dim"]}
-    pos_judge = load_judge(f["judge_path"], len(tok), device, **sizes)
-    food_judge = load_judge(f["topic_judge_path"], len(tok), device, **sizes)
-    disc = load_discriminator(p["discriminator_path"], generator.model.config.n_embd, device)
-    food_ids = bow_token_ids(tok, FOOD_WORDS)
+    pos_judge, food_judge = models["pos_judge"], models["food_judge"]
+    disc, food_ids = models["disc"], models["food_ids"]
     lam = f["combo_strength"]
     pplm_kw = {"max_new_tokens": gen["max_new_tokens"], "top_k": gen["top_k"],
                "num_iterations": p["num_iterations"], "gamma": p["gamma"],
@@ -137,7 +149,6 @@ def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.
     fudge_kw = {"max_new_tokens": gen["max_new_tokens"], "top_k": gen["top_k"],
                 "temperature": gen["temperature"]}
 
-    # Each method is a function (prompt, seed) -> continuation.
     methods = {
         "plain_gpt2": lambda pr, sd: generate_plain(generator, pr, sd, gen),
         "prompt_prefix": lambda pr, sd: generate_with_prefix(
@@ -161,15 +172,40 @@ def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.
             generator, pr, sd, discriminator=disc, bow_ids=food_ids,
             stepsize=p["topic_stepsize"], **pplm_kw),
     })
+    return methods
 
+
+def generate_all(methods: dict, prompts: list[str], seeds: list[int]) -> pd.DataFrame:
+    """Run every method on every prompt and seed.
+
+    Returns:
+        A table with one row per text: method, prompt, seed, text.
+    """
     rows = []
     for name, method in methods.items():
-        print(f"Generating: {name}")
-        for prompt in config["prompts"]:
-            for seed in config["seeds"]:
+        print(f"Generating: {name}", flush=True)
+        for prompt in prompts:
+            for seed in seeds:
                 rows.append({"method": name, "prompt": prompt, "seed": seed,
                              "text": method(prompt, seed)})
     return pd.DataFrame(rows)
+
+
+def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.DataFrame:
+    """Generate texts with every method, on the config's prompts and seeds.
+
+    See :func:`build_methods` for the list of methods.
+
+    Args:
+        config: Settings loaded from ``configs/config.yaml``.
+        generator: An already loaded GPT-2 (loaded here if None).
+
+    Returns:
+        A table with one row per text: method, prompt, seed, text.
+    """
+    generator = generator or GPT2Generator(config["model"]["name"], get_device())
+    methods = build_methods(config, generator, load_steering_models(config, generator))
+    return generate_all(methods, config["prompts"], config["seeds"])
 
 
 def score(df: pd.DataFrame, config: dict, with_perplexity: bool = True) -> pd.DataFrame:

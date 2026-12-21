@@ -90,3 +90,43 @@ topic:
   prompt_prefix: "Positive review about the food: "
 
 output_dir: results
+
+# Ablations, bigger runs with confidence intervals, error analysis
+# (src/experiments.py). More prompts than above, so results do not hinge
+# on 5 sentences: 20 prompts x 10 seeds = 200 texts per main method,
+# 20 prompts x 5 seeds = 100 texts per ablation setting.
+experiments:
+  prompts:
+    - "The restaurant was"
+    - "My experience with the staff"
+    - "The food at this place"
+    - "I went there last night and"
+    - "Overall, the service"
+    - "The hotel room was"
+    - "We ordered the"
+    - "The waiter brought"
+    - "When we arrived,"
+    - "The menu had"
+    - "Our table was"
+    - "I ordered a"
+    - "The place looked"
+    - "After waiting for"
+    - "The price was"
+    - "My friend and I"
+    - "The atmosphere"
+    - "We decided to try"
+    - "The manager"
+    - "Last weekend we visited"
+  main_seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  ablation_seeds: [0, 1, 2, 3, 4]
+  main_methods: [plain_gpt2, prompt_prefix, fudge, fudge+prefix,
+                 prefix_pos+food, fudge_pos+food]
+  pplm_methods: [pplm_s0.02, pplm_pos+food]   # slow: run last
+  food_methods: [prefix_pos+food, fudge_pos+food, pplm_pos+food]
+  ablations:
+    strength: [0, 1, 2, 3, 5, 10]          # FUDGE λ, positive judge only
+    top_k: [5, 10, 50, 200]                 # candidates the judge re-scores (λ = 3)
+    judge_length: [16, 32, 64]              # tokens per review when training the judge
+    food_strength: [0, 1, 3, 6]             # λ of the food judge, positive judge at λ = 3
+  n_boot: 10000                             # bootstrap resamples
+  incoherent_ppl: 60                        # error analysis threshold

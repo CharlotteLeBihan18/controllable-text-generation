@@ -161,7 +161,8 @@ controllable-text-generation/
 ├── notebooks/
 │   ├── baselines.ipynb               # GPT-2 baselines, runs on Colab
 │   ├── fudge.ipynb                   # FUDGE
-│   └── pplm_and_combinations.ipynb   # PPLM, FUDGE + prefix, positive + food
+│   ├── pplm_and_combinations.ipynb   # PPLM, FUDGE + prefix, positive + food
+│   └── experiments.ipynb             # ablations, 200-text runs, error analysis
 ├── configs/
 │   └── config.yaml         # all settings and seeds
 ├── tests/

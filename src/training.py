@@ -87,7 +87,7 @@ def evaluate(model: FudgeClassifier, loader: DataLoader, device: str,
     return {f"acc_{name}": c / count for name, c in correct.items()}
 
 
-def train_judge(config: dict, attribute: str = "sentiment"
+def train_judge(config: dict, attribute: str = "sentiment", max_length: int | None = None
                 ) -> tuple[FudgeClassifier, list[dict[str, float]]]:
     """Train a FUDGE judge with the settings in ``config["fudge"]``.
 
@@ -95,6 +95,9 @@ def train_judge(config: dict, attribute: str = "sentiment"
         config: Settings loaded from ``configs/config.yaml``.
         attribute: What the judge predicts about the finished text:
             "sentiment" (is it positive?) or "topic" (will it mention food?).
+        max_length: Tokens kept per review; ``config["fudge"]["max_length"]``
+            if None. A shorter length means the judge only ever sees the
+            start of reviews (used in the ablations).
 
     Returns:
         The trained judge and one line of metrics per epoch.
@@ -111,7 +114,7 @@ def train_judge(config: dict, attribute: str = "sentiment"
     tokenizer.pad_token = tokenizer.eos_token          # GPT-2 has no pad token
     df = load_reviews(cfg["data_path"])
     data = tokenize_reviews(df["text"].tolist(), df["label"].tolist(),
-                            tokenizer, cfg["max_length"])
+                            tokenizer, max_length or cfg["max_length"])
     if attribute == "topic":
         # Label = does the review mention food within the 64 tokens the judge
         # sees? Every prefix gets that label, so the judge learns to predict

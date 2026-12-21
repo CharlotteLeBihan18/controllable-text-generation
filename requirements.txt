@@ -8,6 +8,7 @@ datasets>=2.18
 # Config files, tables of results, progress bars
 pyyaml>=6.0
 pandas>=2.0
+tabulate>=0.9          # pandas .to_markdown() for the analysis tables
 tqdm>=4.66
 
 # Tests

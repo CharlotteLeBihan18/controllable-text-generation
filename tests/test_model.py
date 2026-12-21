@@ -228,3 +228,36 @@ def test_mentions_food():
 def test_topic_rate():
     assert topic_rate(["the pizza", "the staff", "my lunch", "nice"]) == 0.5
     assert topic_rate([]) == 0.0
+
+
+# ---------- statistics and error analysis ----------
+
+def test_bootstrap_ci_contains_the_mean():
+    from src.significance import bootstrap_ci
+
+    est, low, high = bootstrap_ci([1, 0, 1, 1, 0, 1, 1, 1, 0, 1], n_boot=2000)
+    assert est == 0.7 and low <= 0.7 <= high and 0 <= low < high <= 1
+
+
+def test_permutation_test_spots_a_real_difference_and_not_a_fake_one():
+    from src.significance import paired_permutation_test
+
+    always, never = [1] * 40, [0] * 40
+    assert paired_permutation_test(always, never, n_perm=2000) < 0.01
+    assert paired_permutation_test(always, always, n_perm=2000) == 1.0
+
+
+def test_error_types():
+    import pandas as pd
+    from src.error_analysis import classify_error
+
+    def row(text, label="NEGATIVE", conf=0.95, ppl=20.0):
+        return pd.Series({"text": text, "label": label, "confidence": conf, "perplexity": ppl})
+
+    assert classify_error(row("great pizza here", "POSITIVE"), needs_food=True) is None
+    assert classify_error(row("soup soup soup soup soup soup soup"), False) == "repetition"
+    assert classify_error(row("bad."), False) == "too_short"
+    assert classify_error(row("words that do not go together at all", ppl=500), False) == "incoherent"
+    assert classify_error(row("the staff were lovely and kind", "POSITIVE"), True) == "positive_but_no_food"
+    assert classify_error(row("the staff were rude and slow today"), False) == "clearly_negative"
+    assert classify_error(row("the staff were there on a tuesday", conf=0.6), False) == "neutral_or_mixed"
