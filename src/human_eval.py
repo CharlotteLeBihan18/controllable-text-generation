@@ -1,14 +1,16 @@
 """A small blind human evaluation of the main methods.
 
-Usage (from the repository root, after ``--part main`` and ``--part pplm``
-of ``src/experiments.py``):
+Usage (from the repository root, on a GPU, with the trained judges in
+``checkpoints/``):
 
     python -m src.human_eval sheet      # results/human_eval_sheet.csv + _key.csv
     python -m src.human_eval analyze    # after the sheet has been filled in
 
-``sheet`` picks 10 (prompt, seed) pairs at random and takes the text that
-each of 5 methods wrote for them (plain GPT-2, prompt prefix, FUDGE,
-FUDGE + prefix, PPLM): 50 texts, shuffled, with the method hidden. The rater
+``sheet`` picks 10 (prompt, seed) pairs at random from the main experiment
+and generates the text that each of 5 methods writes for them (plain GPT-2,
+prompt prefix, FUDGE, FUDGE + prefix, PPLM). Generation is seeded, so these
+are the same texts as in the 200-text run. 50 texts, shuffled, with the
+method hidden. The rater
 fills three columns for each text:
 
 * ``fluency``: 1 (broken) to 5 (reads like a person wrote it);
@@ -34,6 +36,23 @@ from src.significance import bootstrap_ci
 
 RESULTS = Path("results")
 METHODS = ["plain_gpt2", "prompt_prefix", "fudge", "fudge+prefix", "pplm_s0.02"]
+
+
+def generate_texts(config: dict, n_pairs: int = 10, seed: int = 0) -> pd.DataFrame:
+    """Generate and score the texts of the 5 methods for ``n_pairs`` random
+    (prompt, seed) pairs of the main experiment."""
+    from models.baseline import GPT2Generator
+    from models.utils import get_device
+    from src.inference import build_methods, generate_all, load_steering_models, score
+
+    exp = config["experiments"]
+    rng = np.random.default_rng(seed)
+    pairs = [(p, s) for p in exp["prompts"] for s in exp["main_seeds"]]
+    chosen = [pairs[i] for i in rng.choice(len(pairs), n_pairs, replace=False)]
+    generator = GPT2Generator(config["model"]["name"], get_device())
+    methods = build_methods(config, generator, load_steering_models(config, generator))
+    frames = [generate_all({m: methods[m] for m in METHODS}, [p], [s]) for p, s in chosen]
+    return score(pd.concat(frames, ignore_index=True), config)
 
 
 def make_sheet(texts: pd.DataFrame, n_pairs: int = 10, seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -102,8 +121,11 @@ def analyze(sheet: pd.DataFrame, key: pd.DataFrame) -> dict[str, pd.DataFrame | 
 def main() -> None:
     command = sys.argv[1] if len(sys.argv) > 1 else "sheet"
     if command == "sheet":
-        texts = pd.concat([pd.read_csv(RESULTS / "main.csv"),
-                           pd.read_csv(RESULTS / "main_pplm.csv")])
+        from models.utils import load_config
+
+        RESULTS.mkdir(exist_ok=True)
+        texts = generate_texts(load_config("configs/config.yaml"))
+        texts.to_csv(RESULTS / "human_eval_texts.csv", index=False)
         sheet, key = make_sheet(texts)
         sheet.to_csv(RESULTS / "human_eval_sheet.csv", index=False)
         key.to_csv(RESULTS / "human_eval_key.csv", index=False)
