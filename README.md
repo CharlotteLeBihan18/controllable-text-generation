@@ -2,7 +2,13 @@
 
 Steering GPT-2 toward a sentiment, topic and length with FUDGE and PPLM. NLP 2026 project (option 4).
 
-> Status: FUDGE, PPLM, FUDGE + prefix and a positive + food control are in place, all compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
+**Live demo:** https://controllable-text-generation.streamlit.app · **Report:** [`report.pdf`](report.pdf) (LaTeX source in [`report/`](report/))
+
+**Key results** (200 texts per method, 95% bootstrap intervals):
+- **FUDGE + prompt prefix** gives the best sentiment control: **90% positive [86–94]**, against 71% for the prefix alone and 62% for FUDGE alone (both differences p < 0.001).
+- **FUDGE and PPLM are tied** (62% vs 61%, p = 0.83), but PPLM is far slower (5 forward and backward passes per token).
+- **For two constraints at once** (positive *and* about food), a plain-language prefix wins (57%). PPLM's bag of words reaches 100% food by degenerating into repetition.
+- **Error analysis:** 65% of the 153 hand-read failures are *off-domain drift* (the text stops being a review), not sentiment errors, and about 1 in 6 counted failures is a mistake of the metrics.
 
 ## Overview
 
@@ -15,7 +21,13 @@ Approach:
 
 Each method is evaluated on the trade-off between **control** (did we get the attribute?) and **quality** (is the text fluent and non-repetitive?).
 
-*TODO: expand to 3-4 paragraphs.*
+**Why decoding-time control?** Retraining a model for each attribute (as CTRL does with control codes) is expensive and fixes the attributes in advance. Plug-and-play methods leave GPT-2 untouched and add a small attribute model at decoding time, so a new attribute only needs a new small classifier. The simplest alternative of all is to ask in the prompt, which is why the prompt prefix is the main baseline every method has to beat.
+
+**Two controls.** The first target is sentiment: continue a neutral prompt such as "The restaurant was" with a *positive* text. The second adds a topic: the text must be positive *and* about food. This tests whether controls can be combined and what happens when they pull in different directions.
+
+**Evaluation.** Every method runs on the same prompts and seeds, so results can be compared text by text. Control is measured with an independent sentiment judge (DistilBERT fine-tuned on SST-2, never used for steering) and a food word list; quality with perplexity under GPT-2 medium and distinct-n. The main comparison uses 200 texts per method with bootstrap confidence intervals and paired permutation tests, and four ablations study the FUDGE settings. Finally, an error analysis sorts all 574 failures by type and reads 153 of them by hand to find out *why* the methods fail.
+
+**Research questions.** (1) Does decoding-time steering beat a prompt prefix, and do the two combine? (2) What does control cost in fluency and diversity? (3) What happens with two constraints at once? (4) Why do the remaining texts fail, and how much of the measured failure is real?
 
 ## Installation
 
@@ -36,7 +48,14 @@ pip install -r requirements.txt
 - **Yelp Polarity** (Hugging Face `fancyzhx/yelp_polarity`): 560k train / 38k test reviews, labelled positive or negative, balanced. Used to train the FUDGE classifier.
 - Download a sample: `python data/scripts/download_data.py --n 20000`
 
-*TODO: statistics and preprocessing steps.*
+Preprocessing (`src/preprocessing.py`):
+- Rows with an empty text are dropped, and the literal `\n` sequences Yelp uses for line breaks are replaced with spaces.
+- Reviews are tokenized with **GPT-2's own tokenizer**, so the FUDGE judges score exactly the tokens GPT-2 proposes, then truncated or padded to the first **64 tokens** (the generated texts are about 45 tokens long).
+- Each prefix of a review gets the label of the full review, so the FUDGE judge learns to predict where an unfinished text is heading.
+- Training sizes: **50,000 reviews** for the FUDGE judges and **20,000** for the PPLM discriminator, each with a random **90/10 train/validation split** (seed 0).
+- **Food topic:** a review is "about food" if it contains one of 45 food words (`FOOD_WORDS`). Sentiment words such as *delicious* are left out on purpose, so the topic metric does not secretly measure sentiment.
+
+Prompts (`configs/config.yaml`): 5 neutral prompts for the first experiments ("The restaurant was", "Overall, the service"...) and 20 for the main ones (the 5 plus 15 harder ones such as "The manager", "The price was"), each continued with 10 seeds.
 
 ## Model Architecture
 
@@ -293,6 +312,8 @@ controllable-text-generation/
 │   └── config.yaml         # all settings and seeds
 ├── tests/
 │   └── test_model.py
+├── report/                 # LaTeX source and figures of the report
+├── report.pdf              # technical report
 ├── app.py                  # Streamlit demo
 ├── Dockerfile              # CPU image for the demo
 ├── requirements.txt
@@ -303,15 +324,26 @@ Run the tests with `pytest -q`.
 
 ## Future Work
 
-- Add a domain prefix or a "Yelp review" judge to stop off-domain drift, the main failure in the error analysis.
-- Evaluate with a Yelp-trained sentiment classifier and a topic classifier instead of SST-2 and a word list.
-- Add a repetition penalty to PPLM with a bag of words.
-- Re-rank several full continuations with the judges.
-- Human evaluation of fluency and control on a small sample.
+Each item follows from a failure found in the error analysis:
+- **Stop off-domain drift**, the main failure (65% of the sampled errors): always add a domain prefix such as "Restaurant review:", add a third FUDGE judge for "is a Yelp review", or fine-tune GPT-2 on Yelp.
+- **Measure control better**: about 1 in 6 counted failures were metric mistakes. Use a Yelp-trained sentiment judge instead of SST-2, a topic classifier (or a larger food lexicon) instead of a 45-word list, and a small human check.
+- **Fix PPLM's repetition** with a bag of words: a repetition penalty, a smaller step size for the bag-of-words loss, or switching that loss off once a food word has appeared.
+- **Catch mixed reviews** that start positive and then turn: weight later tokens more, or sample several full continuations and re-rank them with the judges.
+- **Add length as a real third constraint** (it is fixed at 40 new tokens today), and try other methods from the literature such as GeDi or DExperts.
+- **Human evaluation** of fluency and control on a small sample, to check the automatic metrics.
 
 ## References
 
 - Radford et al. (2019). *Language Models are Unsupervised Multitask Learners* (GPT-2).
-- Yang & Klein (2021). *FUDGE: Controlled Text Generation With Future Discriminators*. NAACL.
+- Keskar et al. (2019). *CTRL: A Conditional Transformer Language Model for Controllable Generation*. arXiv:1909.05858.
 - Dathathri et al. (2020). *Plug and Play Language Models: A Simple Approach to Controlled Text Generation*. ICLR.
+- Yang & Klein (2021). *FUDGE: Controlled Text Generation With Future Discriminators*. NAACL.
+- Krause et al. (2021). *GeDi: Generative Discriminator Guided Sequence Generation*. Findings of EMNLP.
+- Liu et al. (2021). *DExperts: Decoding-Time Controlled Text Generation with Experts and Anti-Experts*. ACL.
+- Li & Liang (2021). *Prefix-Tuning: Optimizing Continuous Prompts for Generation*. ACL.
+- Holtzman et al. (2020). *The Curious Case of Neural Text Degeneration*. ICLR.
 - Li et al. (2016). *A Diversity-Promoting Objective Function for Neural Conversation Models* (distinct-n). NAACL.
+- Zhang, Zhao & LeCun (2015). *Character-level Convolutional Networks for Text Classification* (Yelp Polarity). NeurIPS.
+- Dror et al. (2018). *The Hitchhiker's Guide to Testing Statistical Significance in Natural Language Processing*. ACL.
+
+The full list (23 papers) is in the report.
