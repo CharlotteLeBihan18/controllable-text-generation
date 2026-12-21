@@ -16,6 +16,10 @@ pandas>=2.0
 tabulate>=0.9          # pandas .to_markdown() for the analysis tables
 tqdm>=4.66
 
+# CommonGen metrics (src/commongen.py)
+nltk>=3.8             # BLEU-4
+rouge-score>=0.1.2     # ROUGE-L
+
 # Interactive demo (app.py)
 streamlit>=1.46
 

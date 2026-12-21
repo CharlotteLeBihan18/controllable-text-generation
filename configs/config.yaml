@@ -145,3 +145,18 @@ demo:
     - "I was really disappointed because"
     - "Our hotel room"
     - "The new phone I bought"
+
+# Length as a third constraint (models/length.py, src/length_experiment.py).
+length:
+  targets: [15, 30, 60]   # target lengths, in GPT-2 tokens
+  slack: 20               # hard limit = target + slack tokens
+  end_bonus: 1.0          # sentence-end bonus added per token past the target
+  seeds: [0, 1, 2, 3, 4]  # × the 20 experiment prompts = 100 texts per setting
+
+# CommonGen: write a sentence that uses every given concept (src/commongen.py).
+commongen:
+  n_concept_sets: 200     # first N concept sets of the validation split
+  max_new_tokens: 32
+  top_k: 10
+  seed: 0
+  boost_strengths: [2, 4] # keyword-boost λ values to compare

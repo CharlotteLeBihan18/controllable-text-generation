@@ -30,6 +30,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from models.length import adjust_for_length, sentence_end_ids, stop_ids
 from models.utils import set_seed
 
 
@@ -80,7 +81,8 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
                    max_new_tokens: int = 40, top_k: int = 50,
                    strength: float = 1.0, temperature: float = 1.0,
                    extra_judges: list[tuple[FudgeClassifier, float]] = (),
-                   gpt2_prefix: str = "") -> str:
+                   gpt2_prefix: str = "", target_length: int | None = None,
+                   length_slack: int = 20, end_bonus: float = 1.0) -> str:
     """Continue ``prompt`` with GPT-2, steered by one or more judges.
 
     At every step:
@@ -109,6 +111,13 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
             "Positive review: "), to combine FUDGE with the prompt-prefix
             baseline. The judges never see it: they judge the text a reader
             would see.
+        target_length: Length control, in tokens (see ``models/length.py``).
+            None keeps the fixed length ``max_new_tokens``. Otherwise the
+            text cannot end before ``target_length`` tokens, sentence ends
+            get a growing bonus after it, and generation stops at the first
+            sentence end, or at ``target_length + length_slack`` tokens.
+        length_slack: How far past ``target_length`` the text may run.
+        end_bonus: How fast the sentence-end bonus grows, per extra token.
 
     Returns:
         The continuation only, without the prompt (like the baselines).
@@ -125,12 +134,20 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
     # What GPT-2 reads first: prefix + prompt (just the prompt if no prefix).
     next_input = tokenizer(gpt2_prefix + prompt, return_tensors="pt")["input_ids"].to(device)
     past = None        # GPT-2's cache of the text already read (saves recomputing it)
+    if target_length is not None:
+        max_new_tokens = target_length + length_slack
+        enders = sentence_end_ids(tokenizer).to(device)
+        stoppers = stop_ids(tokenizer).to(device)
+        ender_set = set(enders.tolist())
 
-    for _ in range(max_new_tokens):
+    for step in range(max_new_tokens):
         # 1. GPT-2's opinion on the next token.
         out = model(input_ids=next_input, past_key_values=past, use_cache=True)
         past = out.past_key_values
         log_probs = F.log_softmax(out.logits[0, -1] / temperature, dim=-1)  # (vocab,)
+        if target_length is not None:
+            log_probs = adjust_for_length(log_probs, step, target_length,
+                                          enders, stoppers, end_bonus)
 
         # 2. Keep the top-k candidates.
         top_log_probs, top_ids = log_probs.topk(top_k)                       # (k,), (k,)
@@ -155,6 +172,9 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
             break
         ids = torch.cat([ids, next_token.view(1, 1)], dim=1)
         next_input = next_token.view(1, 1)               # GPT-2 only needs the new token
+        if (target_length is not None and step + 1 >= target_length
+                and next_token.item() in ender_set):         # long enough and the sentence is over
+            break
 
     return tokenizer.decode(ids[0, prompt_len:], skip_special_tokens=True)
 

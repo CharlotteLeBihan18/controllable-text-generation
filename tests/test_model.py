@@ -343,3 +343,92 @@ def test_judge_trajectory_has_one_score_per_token():
     tokens, probs = judge_trajectory(FudgeClassifier(vocab_size=50), Tok(), "hello")
     assert len(tokens) == len(probs) == 5
     assert all(0 <= p <= 1 for p in probs)
+
+
+# ---- Length control ----
+
+def make_length_generator():
+    """The fake generator, with a tokenizer whose token 9 is "." and 3 is a line break."""
+    gen = make_fake_generator()
+    base = type(gen.tokenizer)
+
+    class Tokenizer(base):
+        def __len__(self):
+            return 100
+
+        def decode(self, ids, skip_special_tokens=True):
+            ids = ids.tolist() if hasattr(ids, "tolist") else list(ids)
+            names = {9: ".", 3: "\n"}
+            return " ".join(names.get(i, f"w{i}") for i in ids)
+
+    gen.tokenizer = Tokenizer()
+    return gen
+
+
+def test_length_rule_bans_early_end_and_boosts_sentence_ends():
+    import torch
+    from models.length import adjust_for_length
+
+    log_probs = torch.zeros(10)
+    enders, stoppers = torch.tensor([9]), torch.tensor([0, 3])
+    early = adjust_for_length(log_probs, step=2, target=5, enders=enders, stoppers=stoppers)
+    assert early[0] == float("-inf") and early[3] == float("-inf") and early[9] == 0
+    late = adjust_for_length(log_probs, step=7, target=5, enders=enders, stoppers=stoppers)
+    assert late[9] == 3 and late[0] == 0
+
+
+def test_length_control_reaches_target_and_ends_on_a_sentence_end():
+    from models.advanced import fudge_generate
+
+    gen = make_length_generator()
+    for seed in range(3):
+        out = fudge_generate(gen, loves_token(42), "x", seed=seed, top_k=100,
+                             strength=0, target_length=8, length_slack=30,
+                             end_bonus=3.0).split()
+        assert len(out) >= 8
+        assert out[-1] == "." or len(out) == 38
+
+
+def test_ends_sentence():
+    from models.length import ends_sentence
+
+    assert ends_sentence("It was great.") and ends_sentence('He said "yes!"')
+    assert not ends_sentence("It was great and")
+
+
+# ---- CommonGen ----
+
+def test_commongen_coverage_and_word_forms():
+    from src.commongen import coverage, word_forms
+
+    assert {"dogs", "running", "stopped", "danced"} <= (
+        word_forms("dog") | word_forms("run") | word_forms("stop") | word_forms("dance"))
+    assert coverage("The dogs are running.", ["dog", "run", "ball"]) == pytest.approx(2 / 3)
+
+
+def test_commongen_bleu_and_rouge_are_perfect_on_a_reference():
+    pytest.importorskip("nltk")
+    pytest.importorskip("rouge_score")
+    from src.commongen import bleu4, rouge_l
+
+    refs = [["The dog catches the frisbee in the park today."]]
+    assert bleu4(["The dog catches the frisbee in the park today."], refs) == pytest.approx(1.0)
+    assert rouge_l(["The dog catches the frisbee in the park today."], refs) == pytest.approx(1.0)
+
+
+# ---- Human evaluation ----
+
+def test_human_eval_sheet_is_blind_and_analysis_runs():
+    import pandas as pd
+    from src.human_eval import METHODS, analyze, make_sheet
+
+    rows = [{"method": m, "prompt": f"p{i}", "seed": 0, "text": f"{m} {i}",
+             "label": "POSITIVE" if i % 2 else "NEGATIVE", "perplexity": 10 + i}
+            for m in METHODS for i in range(12)]
+    sheet, key = make_sheet(pd.DataFrame(rows), n_pairs=10)
+    assert len(sheet) == 50 and "method" not in sheet.columns
+    assert sorted(key["method"].value_counts().tolist()) == [10] * 5
+    sheet["fluency"], sheet["review"] = 3, 1
+    sheet["positive"] = (key.set_index("id").loc[sheet["id"], "label"] == "POSITIVE").astype(int).values
+    result = analyze(sheet, key)
+    assert result["judge_accuracy"] == 1.0 and result["judge_kappa"] == pytest.approx(1.0)
