@@ -22,6 +22,12 @@ plt.rcParams.update({
 })
 
 
+def save(fig, name: str) -> None:
+    """Save a figure as PDF (for the report) and PNG (for the README)."""
+    fig.savefig(OUT / f"{name}.pdf")
+    fig.savefig(OUT / f"{name}.png", dpi=200)
+
+
 def tradeoff() -> None:
     """Positive rate vs median perplexity, 200 texts per method, 95% CIs."""
     rows = [  # name, positive, lo, hi, perplexity
@@ -43,7 +49,7 @@ def tradeoff() -> None:
     ax.set_ylabel("Share judged positive")
     ax.set_xlim(15.5, 26)
     ax.set_ylim(0.35, 1.0)
-    fig.savefig(OUT / "tradeoff.pdf")
+    save(fig, "tradeoff")
     plt.close(fig)
 
 
@@ -77,7 +83,7 @@ def ablations() -> None:
     axes[2].set_ylim(0, 0.6)
     axes[2].set_title("(c) Food judge vs topic", fontsize=9)
     fig.tight_layout(w_pad=1.5)
-    fig.savefig(OUT / "ablations.pdf")
+    save(fig, "ablations")
     plt.close(fig)
 
 
@@ -107,7 +113,7 @@ def error_types() -> None:
     ax.grid(axis="y", visible=False)
     ax.legend(frameon=False, fontsize=7.5, loc="lower center", ncol=5,
               bbox_to_anchor=(0.45, 1.0), handlelength=1.2, columnspacing=1.0)
-    fig.savefig(OUT / "error_types.pdf")
+    save(fig, "error_types")
     plt.close(fig)
 
 
@@ -126,7 +132,7 @@ def hand_read() -> None:
     ax.set_xlim(0, 125)
     ax.set_xlabel("Texts in the hand-read sample (n = 153)")
     ax.grid(axis="y", visible=False)
-    fig.savefig(OUT / "hand_read.pdf")
+    save(fig, "hand_read")
     plt.close(fig)
 
 

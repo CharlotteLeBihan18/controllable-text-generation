@@ -25,7 +25,7 @@ Each method is evaluated on the trade-off between **control** (did we get the at
 
 **Two controls.** The first target is sentiment: continue a neutral prompt such as "The restaurant was" with a *positive* text. The second adds a topic: the text must be positive *and* about food. This tests whether controls can be combined and what happens when they pull in different directions.
 
-**Evaluation.** Every method runs on the same prompts and seeds, so results can be compared text by text. Control is measured with an independent sentiment judge (DistilBERT fine-tuned on SST-2, never used for steering) and a food word list; quality with perplexity under GPT-2 medium and distinct-n. The main comparison uses 200 texts per method with bootstrap confidence intervals and paired permutation tests, and four ablations study the FUDGE settings. Finally, an error analysis sorts all 574 failures by type and reads 153 of them by hand to find out *why* the methods fail.
+**Evaluation.** Every method runs on the same prompts and seeds, so results can be compared text by text. Control is measured with an independent sentiment judge (DistilBERT fine-tuned on SST-2, never used for steering) and a food word list; quality with perplexity under GPT-2 medium and distinct-n. The main comparison uses 200 texts per method with bootstrap confidence intervals and paired permutation tests, and four ablations study the FUDGE settings. Finally, an error analysis sorts all 574 failures by type and reads 153 of them by hand to find out *why* the methods fail. Two further studies add **length** as a third constraint and test **lexical constraints** on the CommonGen benchmark with BLEU-4 and ROUGE-L, and a small blind **human rating** checks the automatic metrics.
 
 **Research questions.** (1) Does decoding-time steering beat a prompt prefix, and do the two combine? (2) What does control cost in fluency and diversity? (3) What happens with two constraints at once? (4) Why do the remaining texts fail, and how much of the measured failure is real?
 
@@ -213,6 +213,8 @@ FUDGE λ = 3, top-k 50, judge trained on 64 tokens, unless stated. 20 prompts ×
 
 Automatic types:
 
+![Failure types per method](report/figures/error_types.png)
+
 | Method | Repetition | Incoherent | Positive but no food | Clearly negative | Neutral / mixed | Total |
 |---|---|---|---|---|---|---|
 | Prompt prefix | 0 | 0 | – | 56 | 3 | 59 |
@@ -224,6 +226,8 @@ Automatic types:
 | PPLM food words | 115 | 0 | 0 | 0 | 0 | 115 |
 
 Hand-read sample (153 texts):
+
+![What went wrong in the hand-read sample](report/figures/hand_read.png)
 
 | What actually went wrong | Count | Share | Typical example |
 |---|---|---|---|
@@ -242,6 +246,52 @@ Why it happens and how to fix it:
 - **Mixed reviews**: the judge only sees the text so far, so a positive start can still turn. *Fix*: re-weight later tokens more strongly, or re-rank several full continuations with the judge.
 - **The metrics undercount success.** About 1 in 6 sampled failures (food words missed + judge mistakes) are not real failures. The food list misses words like *poutine, seafood, espresso, cheesecake, flavors*, and the SST-2 judge (trained on movie reviews) misreads restaurant text. *Fixes*: a larger food lexicon or a topic classifier for evaluation, a Yelp-trained sentiment judge, and a small human check.
 - **PPLM's bag-of-words loss collapses into repetition.** Once a food word appears, the loss keeps pushing towards the same word. Its very low perplexity (6.8) is a symptom of this, not fluency. *Fixes*: a repetition penalty, a smaller step size for the bag-of-words loss, or switching the loss off once a food word has been generated.
+
+
+### Length as a third constraint
+
+`models/length.py` adds a length target to FUDGE's decoding (`fudge_generate(..., target_length=n)`), so it combines with the judges:
+1. Before the target, the text may not end: the end-of-text and line-break tokens are banned.
+2. After the target, every sentence-ending token ("." "!" "?", also followed by a quote, and line breaks) gets a bonus that grows by 1 per extra token, so the text is pushed more and more strongly to finish its sentence.
+3. Generation stops at the first sentence end after the target, or at target + 20 tokens.
+
+It is compared with the usual fixed-length cut, and combined with the best sentiment control. Settings: 20 prompts × 5 seeds = 100 texts per setting, top-k 50 (`python -m src.length_experiment`, `results/length.csv`).
+
+| Target | Method | Mean length (tokens) | Within ±5 tokens | Ends with a full sentence | Positive | Perplexity |
+|---|---|---|---|---|---|---|
+| 15 | Fixed cut | 15.0 | 1.00 | 0.09 | 0.48 [0.38–0.58] | 25.0 |
+| 15 | Length rule | 18.8 | 0.80 | **0.97** | 0.49 | 27.5 |
+| 15 | Length rule + FUDGE + prefix | 18.9 | 0.79 | 0.92 | **0.79 [0.71–0.87]** | 28.6 |
+| 30 | Fixed cut | 29.9 | 0.99 | 0.10 | 0.42 [0.32–0.52] | 21.9 |
+| 30 | Length rule | 33.9 | 0.80 | **0.96** | 0.50 | 22.4 |
+| 30 | Length rule + FUDGE + prefix | 34.2 | 0.71 | 0.90 | **0.85 [0.78–0.92]** | 25.0 |
+| 60 | Fixed cut | 59.1 | 0.97 | 0.12 | 0.46 [0.36–0.56] | 20.6 |
+| 60 | Length rule | 64.0 | 0.73 | **0.97** | 0.45 | 21.0 |
+| 60 | Length rule + FUDGE + prefix | 63.9 | 0.75 | 0.89 | **0.86 [0.79–0.92]** | 24.8 |
+
+- **The length rule hits the target and finishes the sentence.** Texts are on average 4 tokens longer than asked, 73–80% are within ±5 tokens, and 96–97% end with a full sentence, against about 10% for the fixed cut.
+- **It costs almost nothing.** Perplexity rises by at most 2.5 points (at 15 tokens) and sentiment does not move (45–50% positive, like the cut).
+- **The three constraints work together.** With FUDGE + prefix, 79–86% of texts are positive at every length, close to the 90% of the main run. They still end with a full sentence about 90% of the time. The small drop comes from the sentiment judge and the sentence-end bonus competing for the same tokens.
+
+### CommonGen: lexical constraints, BLEU and ROUGE
+
+CommonGen (Lin et al., 2020) gives 3–5 concepts (e.g. *cat, pet, couch*) and asks for one everyday sentence that uses all of them. The validation split has several human references per concept set, so the output can be scored with **BLEU-4** and **ROUGE-L**, and the constraint itself with **coverage** (the share of concepts used). First 200 validation concept sets, the same frozen GPT-2 small, top-k 10 (`python -m src.commongen`, `results/commongen.csv`).
+
+Methods:
+- **Zero-shot**: an instruction, then "Sentence:".
+- **Few-shot**: three hand-written solved examples (none in the test set).
+- **Few-shot + keyword boost λ**: at each step, every token that starts a missing concept gets +λ. This is a rule-based cousin of FUDGE (the "judge" checks whether a token starts a missing concept) and of PPLM's bag of words, at no extra cost.
+
+| Method | BLEU-4 | ROUGE-L | Concept coverage | All concepts used | Empty output |
+|---|---|---|---|---|---|
+| Zero-shot | 0.4 | 20.4 | 0.40 | 0.31 | 27% |
+| Few-shot | 3.3 | 31.1 | 0.42 | 0.08 | 0% |
+| Few-shot + boost λ = 2 | 4.4 | 36.9 | 0.66 | 0.27 | 0% |
+| **Few-shot + boost λ = 4** | **5.3** | **38.2** | **0.83** | **0.59** | 0% |
+
+- **Decoding-time lexical control works.** The keyword boost doubles coverage (42% → 83%) and raises ROUGE-L by 7 points. The sentences become closer to the human ones, not just stuffed with keywords.
+- **GPT-2 small is weak at this task.** BLEU-4 stays around 5, far from fine-tuned models, which reach about 25–30 in the CommonGen paper. Few-shot GPT-2 often copies the last example ("The band plays…").
+- **Zero-shot coverage is misleading.** Many outputs just repeat the concept list ("climb, building, side.") and 27% are empty. This is the same lesson as the error analysis: always read the outputs behind a metric.
 
 
 ## Demo
@@ -301,12 +351,17 @@ controllable-text-generation/
 │   ├── baseline.py         # GPT-2 plain and prompt-prefix baselines
 │   ├── advanced.py         # FUDGE judge and FUDGE decoding
 │   ├── pplm.py             # PPLM discriminator and decoding
+│   ├── length.py           # length as a third constraint
 │   └── utils.py            # seeds, device, config loading
 ├── src/
 │   ├── preprocessing.py
 │   ├── training.py
 │   ├── evaluation.py       # sentiment judge, control accuracy, distinct-n
 │   ├── inference.py        # runs and scores the baselines
+│   ├── experiments.py      # 200-text runs, ablations, error analysis
+│   ├── length_experiment.py  # length control evaluation
+│   ├── commongen.py        # CommonGen: BLEU-4, ROUGE-L, coverage
+│   ├── human_eval.py       # blind human rating sheet and its analysis
 │   └── demo_backend.py     # what app.py needs: weights, checks, generation, scores
 ├── notebooks/
 │   ├── baselines.ipynb               # GPT-2 baselines, runs on Colab
@@ -335,7 +390,7 @@ Each item follows from a failure found in the error analysis:
 - **Measure control better**: about 1 in 6 counted failures were metric mistakes. Use a Yelp-trained sentiment judge instead of SST-2, a topic classifier (or a larger food lexicon) instead of a 45-word list, and a small human check.
 - **Fix PPLM's repetition** with a bag of words: a repetition penalty, a smaller step size for the bag-of-words loss, or switching that loss off once a food word has appeared.
 - **Catch mixed reviews** that start positive and then turn: weight later tokens more, or sample several full continuations and re-rank them with the judges.
-- **Add length as a real third constraint** (it is fixed at 40 new tokens today), and try other methods from the literature such as GeDi or DExperts.
+- **Try other methods from the literature** such as GeDi or DExperts, and a larger generator for CommonGen.
 - **Human evaluation** of fluency and control on a small sample, to check the automatic metrics.
 
 ## References
