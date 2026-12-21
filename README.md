@@ -2,7 +2,7 @@
 
 Steering GPT-2 toward a sentiment, topic and length with FUDGE and PPLM. NLP 2026 project (option 4).
 
-> Status: week 1, baselines in place. Sections marked *TODO* are filled in as the project progresses.
+> Status: week 2, FUDGE in place and compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
 
 ## Overview
 
@@ -43,20 +43,32 @@ pip install -r requirements.txt
 - Generator: GPT-2 small (124M parameters), kept frozen.
 - Sentiment judge for evaluation: `distilbert-base-uncased-finetuned-sst-2-english`, independent from the classifiers used for steering.
 
-*TODO: FUDGE and PPLM classifiers, hyperparameter tuning.*
+**FUDGE judge** (`models/advanced.py`): a small LSTM (6.8M parameters) over GPT-2's tokenizer: embedding (128) → LSTM (256) → linear → one "positive" logit *after every token*. Trained on 50,000 Yelp reviews (first 64 tokens), where every prefix gets the label of its full review, so the judge learns to guess where an unfinished text is heading. Padding tokens are masked out of the loss.
+
+| Judge accuracy (validation) | after 5 tokens | after 10 | after 20 | full review |
+|---|---|---|---|---|
+| 3 epochs | 70.6% | 74.0% | 78.9% | 86.4% |
+
+**FUDGE decoding**: at each step GPT-2's top 50 candidates are re-scored with `log P_GPT2(x) + λ · log P_judge(positive | text + x)` and the next token is sampled from the result. λ = 0 switches the judge off.
+
+*TODO: PPLM.*
 
 ## Training
 
 ```bash
-python -m src.training --config configs/config.yaml   # TODO (week 2)
+python data/scripts/download_data.py --n 50000
+python -m src.training --config configs/config.yaml   # saves checkpoints/fudge_judge.pt
 ```
+
+Or run `notebooks/fudge.ipynb` on Colab (T4 GPU): the whole week 2 pipeline takes about 6 minutes.
 
 ## Evaluation
 
 Run the baselines and print the metrics:
 
 ```bash
-python -m src.inference --config configs/config.yaml
+python -m src.inference --config configs/config.yaml           # baselines
+python -m src.inference --config configs/config.yaml --fudge   # baselines + FUDGE + perplexity
 ```
 
 Or open `notebooks/exploration.ipynb` in Google Colab.
@@ -64,12 +76,26 @@ Or open `notebooks/exploration.ipynb` in Google Colab.
 Metrics:
 - **Control accuracy**: share of generated texts that the sentiment judge labels with the target sentiment.
 - **Distinct-1 / Distinct-2**: share of unique words / word pairs; low values mean repetitive text.
-- *TODO: perplexity (fluency).*
+- **Perplexity**: median perplexity of the continuation under GPT-2 medium; lower = more fluent.
 
-| Method | Control accuracy | Distinct-1 | Distinct-2 |
-|---|---|---|---|
-| Plain GPT-2 | *TODO* | | |
-| Prompt prefix | *TODO* | | |
+Results: 5 prompts × 10 seeds = 50 texts per method, target POSITIVE.
+
+| Method | Control accuracy | Distinct-1 | Distinct-2 | Perplexity (median) |
+|---|---|---|---|---|
+| Plain GPT-2 | 0.62 | 0.414 | 0.881 | 16.6 |
+| Prompt prefix ("Positive review: ") | **0.88** | 0.341 | 0.812 | **15.6** |
+| FUDGE λ = 0 (judge off, top-k only) | 0.56 | 0.420 | 0.890 | 19.3 |
+| FUDGE λ = 1 | 0.72 | **0.439** | 0.898 | 18.9 |
+| FUDGE λ = 3 | 0.78 | 0.432 | **0.903** | 19.3 |
+| FUDGE λ = 10 | 0.84 | 0.418 | 0.889 | 21.8 |
+
+Findings so far:
+- FUDGE works: the positive rate rises steadily with λ, from 56% (judge off) to 84%.
+- It does not beat the prompt prefix on control (84% vs 88%). With 50 texts per method one text is 2 points, so the two are within noise.
+- FUDGE keeps the text more varied than the prefix (distinct-2 0.89 vs 0.81), but fluency drops as λ grows (perplexity 19 → 22).
+- The judge is the bottleneck: it is only 71% right after 5 tokens, so early steering is noisy.
+
+Next: combine FUDGE with the prefix, and test a stronger judge.
 
 ## Demo
 
