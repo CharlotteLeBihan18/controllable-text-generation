@@ -16,9 +16,13 @@ import time
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import torch
 import torch.nn as nn
+
+if TYPE_CHECKING:   # only for type hints
+    from transformers import PreTrainedTokenizerBase
 
 # Names of the methods shown in the demo, in the order of the drop-down menu.
 METHODS = [
@@ -94,7 +98,7 @@ def weights_url(config: dict) -> str | None:
 # Input checks
 # ---------------------------------------------------------------------------
 
-def validate_prompt(prompt: str, tokenizer=None) -> str | None:
+def validate_prompt(prompt: str, tokenizer: PreTrainedTokenizerBase | None = None) -> str | None:
     """Check the user's prompt before spending time on generation.
 
     Args:
@@ -134,10 +138,12 @@ class NegatedJudge(nn.Module):
     """
 
     def __init__(self, judge: nn.Module) -> None:
+        """Wrap ``judge``, a trained positive-sentiment FUDGE judge."""
         super().__init__()
         self.judge = judge
 
     def forward(self, input_ids: torch.Tensor) -> torch.Tensor:
+        """Logit for "negative" after every token: (batch, seq_len)."""
         return -self.judge(input_ids)
 
 
@@ -169,6 +175,7 @@ class Result:
 
     @property
     def tokens_per_second(self) -> float:
+        """Generation speed, 0 if no time was measured."""
         return self.n_tokens / self.seconds if self.seconds > 0 else 0.0
 
 
@@ -256,7 +263,7 @@ def generate(models: dict, prompt: str, s: Settings, config: dict) -> Result:
 # ---------------------------------------------------------------------------
 
 @torch.no_grad()
-def judge_trajectory(judge: nn.Module, tokenizer, text: str,
+def judge_trajectory(judge: nn.Module, tokenizer: PreTrainedTokenizerBase, text: str,
                      device: str = "cpu") -> tuple[list[str], list[float]]:
     """The judge's probability after every token of ``text``.
 

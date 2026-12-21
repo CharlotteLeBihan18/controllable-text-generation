@@ -38,9 +38,16 @@ It is slower, but it works the same way and does not depend on the cache.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Callable
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+if TYPE_CHECKING:   # only for type hints
+    from transformers import PreTrainedModel, PreTrainedTokenizerBase
+
+    from models.baseline import GPT2Generator
 
 from models.utils import set_seed
 
@@ -55,6 +62,7 @@ class PPLMDiscriminator(nn.Module):
     """
 
     def __init__(self, hidden_size: int = 768) -> None:
+        """One linear layer from GPT-2's hidden size to a single logit."""
         super().__init__()
         self.linear = nn.Linear(hidden_size, 1)
 
@@ -64,7 +72,7 @@ class PPLMDiscriminator(nn.Module):
 
 
 @torch.no_grad()
-def mean_hidden_states(model, input_ids: torch.Tensor,
+def mean_hidden_states(model: PreTrainedModel, input_ids: torch.Tensor,
                        attention_mask: torch.Tensor) -> torch.Tensor:
     """Average of GPT-2's last hidden states over the real tokens.
 
@@ -85,7 +93,7 @@ def mean_hidden_states(model, input_ids: torch.Tensor,
     return (hidden * mask).sum(dim=1) / mask.sum(dim=1)
 
 
-def bow_token_ids(tokenizer, words: list[str]) -> list[int]:
+def bow_token_ids(tokenizer: PreTrainedTokenizerBase, words: list[str]) -> list[int]:
     """GPT-2 token ids for a bag of words.
 
     Only words that are a single GPT-2 token are kept (with and without a
@@ -100,7 +108,7 @@ def bow_token_ids(tokenizer, words: list[str]) -> list[int]:
     return sorted(ids)
 
 
-def pplm_generate(generator, prompt: str, seed: int,
+def pplm_generate(generator: GPT2Generator, prompt: str, seed: int,
                   discriminator: PPLMDiscriminator | None = None,
                   bow_ids: list[int] | None = None,
                   max_new_tokens: int = 40, top_k: int = 50,
@@ -148,8 +156,11 @@ def pplm_generate(generator, prompt: str, seed: int,
     # output, on the first n_past positions only.
     active: list[torch.Tensor | None] = [None] * len(layers)
 
-    def make_hook(i):
-        def hook(module, inputs, output):
+    def make_hook(i: int) -> Callable:
+        """Forward hook for layer i: adds that layer's change to its past keys/values."""
+        def hook(module: nn.Module, inputs: tuple,
+                 output: torch.Tensor) -> torch.Tensor:
+            """Return ``output`` with the change added on the past positions."""
             d = active[i]
             if d is None or d.shape[1] == 0:
                 return output

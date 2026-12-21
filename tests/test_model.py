@@ -16,6 +16,7 @@ from src.preprocessing import mentions_food
 # ---------- configuration ----------
 
 def test_config_has_required_keys():
+    """Config has required keys."""
     config = load_config("configs/config.yaml")
     for key in ["seeds", "model", "generation", "prompts", "prompt_prefix",
                 "target_sentiment", "evaluation"]:
@@ -25,6 +26,7 @@ def test_config_has_required_keys():
 # ---------- reproducibility ----------
 
 def test_set_seed_is_reproducible():
+    """Set seed is reproducible."""
     set_seed(42)
     first = [random.random() for _ in range(3)]
     set_seed(42)
@@ -35,27 +37,32 @@ def test_set_seed_is_reproducible():
 # ---------- evaluation metrics ----------
 
 def test_control_accuracy():
+    """Control accuracy is the share of texts with the target label."""
     labels = ["POSITIVE", "NEGATIVE", "POSITIVE", "POSITIVE"]
     assert control_accuracy(labels, "POSITIVE") == 0.75
     assert control_accuracy([], "POSITIVE") == 0.0
 
 
 def test_distinct_n_all_unique():
+    """Distinct-n all unique."""
     assert distinct_n(["the food was great"], n=1) == 1.0
 
 
 def test_distinct_n_detects_repetition():
+    """Distinct-n detects repetition."""
     # "good good good good" has 3 bigrams, all equal to ("good", "good").
     assert distinct_n(["good good good good"], n=2) == pytest.approx(1 / 3)
 
 
 def test_distinct_n_empty():
+    """Distinct-n of no texts is 0."""
     assert distinct_n([], n=2) == 0.0
 
 
 # ---------- model (slow: downloads GPT-2) ----------
 
 def test_gpt2_generation_is_reproducible():
+    """GPT-2 generation is reproducible with a fixed seed."""
     pytest.importorskip("torch")
     pytest.importorskip("transformers")
     from models.baseline import GPT2Generator
@@ -71,6 +78,7 @@ def test_gpt2_generation_is_reproducible():
 # ---------- FUDGE ----------
 
 def test_fudge_classifier_gives_one_score_per_prefix():
+    """FUDGE classifier gives one score per prefix."""
     torch = pytest.importorskip("torch")
     from models.advanced import FudgeClassifier
 
@@ -82,6 +90,7 @@ def test_fudge_classifier_gives_one_score_per_prefix():
 def test_fudge_classifier_only_looks_left():
     # The score for a prefix must not change when later tokens change,
     # otherwise the judge would "see the future" during training.
+    """FUDGE classifier only looks left."""
     torch = pytest.importorskip("torch")
     from models.advanced import FudgeClassifier
 
@@ -92,6 +101,7 @@ def test_fudge_classifier_only_looks_left():
 
 
 def test_masked_loss_ignores_padding():
+    """Masked loss ignores padding."""
     torch = pytest.importorskip("torch")
     from src.training import masked_bce_loss
 
@@ -144,6 +154,8 @@ def loves_token(token_id):
 
 
 def test_fudge_steers_towards_tokens_the_judge_likes():
+    """FUDGE steers towards tokens the judge likes."""
+    pytest.importorskip("torch")
     from models.advanced import fudge_generate
 
     gen = make_fake_generator()
@@ -158,6 +170,8 @@ def test_fudge_steers_towards_tokens_the_judge_likes():
 
 
 def test_fudge_combines_several_judges():
+    """FUDGE combines several judges."""
+    pytest.importorskip("torch")
     # A judge that likes 42 plus a much stronger judge that likes 43: 43 wins.
     from models.advanced import fudge_generate
 
@@ -169,6 +183,8 @@ def test_fudge_combines_several_judges():
 
 
 def test_fudge_prefix_is_not_in_the_output():
+    """FUDGE prefix is not in the output."""
+    pytest.importorskip("torch")
     from models.advanced import fudge_generate
 
     gen = make_fake_generator()
@@ -180,6 +196,8 @@ def test_fudge_prefix_is_not_in_the_output():
 # ---------- PPLM ----------
 
 def test_pplm_runs_and_is_reproducible():
+    """PPLM runs and is reproducible."""
+    pytest.importorskip("torch")
     from models.pplm import PPLMDiscriminator, pplm_generate
 
     gen = make_fake_generator()
@@ -192,6 +210,8 @@ def test_pplm_runs_and_is_reproducible():
 
 
 def test_pplm_with_zero_stepsize_changes_nothing():
+    """PPLM with zero stepsize changes nothing."""
+    pytest.importorskip("torch")
     # stepsize 0 = no nudge, so the text must equal GPT-2 with no attribute model.
     from models.pplm import PPLMDiscriminator, pplm_generate
 
@@ -203,6 +223,8 @@ def test_pplm_with_zero_stepsize_changes_nothing():
 
 
 def test_pplm_leaves_gpt2_unchanged():
+    """PPLM leaves GPT-2's weights unchanged."""
+    pytest.importorskip("torch")
     import torch
     from models.pplm import PPLMDiscriminator, pplm_generate
 
@@ -220,12 +242,14 @@ def test_pplm_leaves_gpt2_unchanged():
 # ---------- topic control ----------
 
 def test_mentions_food():
+    """The food-word check matches whole words only."""
     assert mentions_food("Great pizza and friendly staff")
     assert not mentions_food("The staff were friendly")
     assert not mentions_food("They had a supermenu")    # whole words only
 
 
 def test_topic_rate():
+    """Topic rate is the share of texts that mention food."""
     assert topic_rate(["the pizza", "the staff", "my lunch", "nice"]) == 0.5
     assert topic_rate([]) == 0.0
 
@@ -233,6 +257,7 @@ def test_topic_rate():
 # ---------- statistics and error analysis ----------
 
 def test_bootstrap_ci_contains_the_mean():
+    """Bootstrap CI contains the mean."""
     from src.significance import bootstrap_ci
 
     est, low, high = bootstrap_ci([1, 0, 1, 1, 0, 1, 1, 1, 0, 1], n_boot=2000)
@@ -240,6 +265,7 @@ def test_bootstrap_ci_contains_the_mean():
 
 
 def test_permutation_test_spots_a_real_difference_and_not_a_fake_one():
+    """Permutation test spots a real difference and not a fake one."""
     from src.significance import paired_permutation_test
 
     always, never = [1] * 40, [0] * 40
@@ -248,6 +274,7 @@ def test_permutation_test_spots_a_real_difference_and_not_a_fake_one():
 
 
 def test_error_types():
+    """Each kind of failure gets the right error type."""
     import pandas as pd
     from src.error_analysis import classify_error
 
@@ -257,15 +284,19 @@ def test_error_types():
     assert classify_error(row("great pizza here", "POSITIVE"), needs_food=True) is None
     assert classify_error(row("soup soup soup soup soup soup soup"), False) == "repetition"
     assert classify_error(row("bad."), False) == "too_short"
-    assert classify_error(row("words that do not go together at all", ppl=500), False) == "incoherent"
-    assert classify_error(row("the staff were lovely and kind", "POSITIVE"), True) == "positive_but_no_food"
+    incoherent = row("words that do not go together at all", ppl=500)
+    assert classify_error(incoherent, False) == "incoherent"
+    no_food = row("the staff were lovely and kind", "POSITIVE")
+    assert classify_error(no_food, True) == "positive_but_no_food"
     assert classify_error(row("the staff were rude and slow today"), False) == "clearly_negative"
-    assert classify_error(row("the staff were there on a tuesday", conf=0.6), False) == "neutral_or_mixed"
+    mixed = row("the staff were there on a tuesday", conf=0.6)
+    assert classify_error(mixed, False) == "neutral_or_mixed"
 
 
 # ---------- demo (app.py helpers) ----------
 
 def test_validate_prompt_rejects_bad_inputs():
+    """Validate prompt rejects bad inputs."""
     pytest.importorskip("torch")
     from src.demo_backend import MAX_PROMPT_CHARS, validate_prompt
 
@@ -277,6 +308,7 @@ def test_validate_prompt_rejects_bad_inputs():
 
 
 def test_build_prefix_matches_the_config():
+    """Build prefix matches the config."""
     pytest.importorskip("torch")
     from src.demo_backend import build_prefix
 
@@ -287,6 +319,7 @@ def test_build_prefix_matches_the_config():
 
 
 def test_negated_judge_flips_the_probability():
+    """Negated judge flips the probability."""
     torch = pytest.importorskip("torch")
     from models.advanced import FudgeClassifier
     from src.demo_backend import NegatedJudge
@@ -299,6 +332,7 @@ def test_negated_judge_flips_the_probability():
 
 
 def test_weights_are_found_locally_or_reported_missing(tmp_path):
+    """Weights are found locally or reported missing."""
     pytest.importorskip("torch")
     from src.demo_backend import find_or_download
 
@@ -311,6 +345,7 @@ def test_weights_are_found_locally_or_reported_missing(tmp_path):
 
 
 def test_weights_are_downloaded_when_missing(tmp_path):
+    """Weights are downloaded when missing."""
     pytest.importorskip("torch")
     from src.demo_backend import find_or_download
 
@@ -329,7 +364,8 @@ def test_weights_are_downloaded_when_missing(tmp_path):
 
 
 def test_judge_trajectory_has_one_score_per_token():
-    torch = pytest.importorskip("torch")
+    """Judge trajectory has one score per token."""
+    pytest.importorskip("torch")
     from models.advanced import FudgeClassifier
     from src.demo_backend import judge_trajectory
 
@@ -366,6 +402,7 @@ def make_length_generator():
 
 
 def test_length_rule_bans_early_end_and_boosts_sentence_ends():
+    pytest.importorskip("torch")
     import torch
     from models.length import adjust_for_length
 
@@ -378,6 +415,7 @@ def test_length_rule_bans_early_end_and_boosts_sentence_ends():
 
 
 def test_length_control_reaches_target_and_ends_on_a_sentence_end():
+    pytest.importorskip("torch")
     from models.advanced import fudge_generate
 
     gen = make_length_generator()
@@ -390,6 +428,7 @@ def test_length_control_reaches_target_and_ends_on_a_sentence_end():
 
 
 def test_ends_sentence():
+    pytest.importorskip("torch")
     from models.length import ends_sentence
 
     assert ends_sentence("It was great.") and ends_sentence('He said "yes!"')
@@ -399,6 +438,7 @@ def test_ends_sentence():
 # ---- CommonGen ----
 
 def test_commongen_coverage_and_word_forms():
+    pytest.importorskip("torch")
     from src.commongen import coverage, word_forms
 
     assert {"dogs", "running", "stopped", "danced"} <= (
@@ -407,6 +447,7 @@ def test_commongen_coverage_and_word_forms():
 
 
 def test_commongen_bleu_and_rouge_are_perfect_on_a_reference():
+    pytest.importorskip("torch")
     pytest.importorskip("nltk")
     pytest.importorskip("rouge_score")
     from src.commongen import bleu4, rouge_l
@@ -429,6 +470,7 @@ def test_human_eval_sheet_is_blind_and_analysis_runs():
     assert len(sheet) == 50 and "method" not in sheet.columns
     assert sorted(key["method"].value_counts().tolist()) == [10] * 5
     sheet["fluency"], sheet["review"] = 3, 1
-    sheet["positive"] = (key.set_index("id").loc[sheet["id"], "label"] == "POSITIVE").astype(int).values
+    labels = key.set_index("id").loc[sheet["id"], "label"]
+    sheet["positive"] = (labels == "POSITIVE").astype(int).values
     result = analyze(sheet, key)
     assert result["judge_accuracy"] == 1.0 and result["judge_kappa"] == pytest.approx(1.0)

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pandas as pd
 import torch
@@ -35,6 +36,9 @@ import torch.nn.functional as F
 
 from models.baseline import GPT2Generator
 from models.utils import get_device, load_config, set_seed
+
+if TYPE_CHECKING:   # only for type hints
+    from transformers import PreTrainedTokenizerBase
 
 RESULTS = Path("results")
 
@@ -94,7 +98,8 @@ def coverage(sentence: str, concepts: list[str]) -> float:
     return sum(bool(word_forms(c) & present) for c in concepts) / len(concepts)
 
 
-def concept_token_ids(tokenizer, concepts: list[str]) -> dict[str, list[int]]:
+def concept_token_ids(tokenizer: PreTrainedTokenizerBase,
+                      concepts: list[str]) -> dict[str, list[int]]:
     """For each concept, the first GPT-2 token of each of its word forms
     (with and without a leading space, lower case and capitalised)."""
     ids = {}
@@ -185,6 +190,7 @@ def summarize_commongen(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Run the CommonGen evaluation and save its texts and scores under ``results/``."""
     config = load_config("configs/config.yaml")
     cg = config["commongen"]
     RESULTS.mkdir(exist_ok=True)

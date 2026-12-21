@@ -24,6 +24,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+import torch
 
 from models.advanced import fudge_generate, load_judge
 from models.baseline import GPT2Generator
@@ -35,7 +36,8 @@ from src.significance import bootstrap_ci
 RESULTS = Path("results")
 
 
-def build_length_methods(config: dict, generator: GPT2Generator, judge) -> dict:
+def build_length_methods(config: dict, generator: GPT2Generator,
+                         judge: torch.nn.Module) -> dict:
     """Methods as functions ``(prompt, seed, target) -> continuation``."""
     gen, lc = config["generation"], config["length"]
     common = {"top_k": gen["top_k"], "temperature": gen["temperature"]}
@@ -89,6 +91,7 @@ def summarize_length(df: pd.DataFrame, target_label: str = "POSITIVE") -> pd.Dat
 
 
 def main() -> None:
+    """Run every length method on every target length and save the scores."""
     config = load_config("configs/config.yaml")
     RESULTS.mkdir(exist_ok=True)
     generator = GPT2Generator(config["model"]["name"], get_device())

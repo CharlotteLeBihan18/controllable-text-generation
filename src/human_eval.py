@@ -55,7 +55,8 @@ def generate_texts(config: dict, n_pairs: int = 10, seed: int = 0) -> pd.DataFra
     return score(pd.concat(frames, ignore_index=True), config)
 
 
-def make_sheet(texts: pd.DataFrame, n_pairs: int = 10, seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
+def make_sheet(texts: pd.DataFrame, n_pairs: int = 10,
+               seed: int = 0) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build the blind rating sheet and its hidden key.
 
     Args:
@@ -119,6 +120,8 @@ def analyze(sheet: pd.DataFrame, key: pd.DataFrame) -> dict[str, pd.DataFrame | 
 
 
 def main() -> None:
+    """Command line: ``sheet`` (default) builds the blind rating sheet,
+    ``analyze`` scores it once it has been filled in."""
     command = sys.argv[1] if len(sys.argv) > 1 else "sheet"
     if command == "sheet":
         from models.utils import load_config

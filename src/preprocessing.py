@@ -22,9 +22,13 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pandas as pd
-import torch
+
+if TYPE_CHECKING:   # only for type hints
+    import torch
+    from transformers import PreTrainedTokenizerBase
 
 # Words that show a text is about FOOD, used for the second control (topic).
 # Sentiment words such as "delicious" or "tasty" are left out on purpose,
@@ -62,7 +66,8 @@ def load_reviews(csv_path: str | Path) -> pd.DataFrame:
     return df[df["text"].str.len() > 0].reset_index(drop=True)
 
 
-def tokenize_reviews(texts: list[str], labels: list[int], tokenizer,
+def tokenize_reviews(texts: list[str], labels: list[int],
+                     tokenizer: PreTrainedTokenizerBase,
                      max_length: int = 64) -> dict[str, torch.Tensor]:
     """Turn reviews into fixed-size tensors of GPT-2 token ids.
 
@@ -82,6 +87,8 @@ def tokenize_reviews(texts: list[str], labels: list[int], tokenizer,
         ``mask`` (n_reviews, max_length): 1 for a real token, 0 for padding;
         ``labels`` (n_reviews,): 0.0 or 1.0.
     """
+    import torch  # here, not at the top, so the food-word tests run without PyTorch
+
     enc = tokenizer(texts, truncation=True, max_length=max_length,
                     padding="max_length", return_tensors="pt")
     return {

@@ -3,9 +3,9 @@
 Usage (from the repository root, after downloading the data):
 
     python data/scripts/download_data.py --n 50000
-    python -m src.training --config configs/config.yaml                 # FUDGE sentiment judge
-    python -m src.training --config configs/config.yaml --what topic    # FUDGE "mentions food" judge
-    python -m src.training --config configs/config.yaml --what pplm     # PPLM sentiment discriminator
+    python -m src.training --config configs/config.yaml               # FUDGE sentiment judge
+    python -m src.training --config configs/config.yaml --what topic  # FUDGE food judge
+    python -m src.training --config configs/config.yaml --what pplm   # PPLM discriminator
 
 Weights are saved under ``checkpoints/`` (not committed to git: model files
 are too big for GitHub).
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import torch
 import torch.nn as nn
@@ -28,6 +29,9 @@ from models.advanced import FudgeClassifier
 from models.pplm import PPLMDiscriminator, mean_hidden_states
 from models.utils import get_device, load_config, set_seed
 from src.preprocessing import load_reviews, mentions_food, tokenize_reviews
+
+if TYPE_CHECKING:   # only for type hints
+    from models.baseline import GPT2Generator
 
 
 def masked_bce_loss(logits: torch.Tensor, labels: torch.Tensor,
@@ -157,7 +161,7 @@ def train_judge(config: dict, attribute: str = "sentiment", max_length: int | No
     return model, history
 
 
-def train_pplm_discriminator(config: dict, generator=None
+def train_pplm_discriminator(config: dict, generator: GPT2Generator | None = None
                              ) -> tuple[PPLMDiscriminator, list[dict[str, float]]]:
     """Train PPLM's sentiment discriminator with ``config["pplm"]`` settings.
 

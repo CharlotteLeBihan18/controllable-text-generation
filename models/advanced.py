@@ -26,12 +26,17 @@ safer:  score(x) = log P_GPT2(x) + λ * log P_judge(positive).
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from models.length import adjust_for_length, sentence_end_ids, stop_ids
-from models.utils import set_seed
+from models.utils import cache_kwargs, set_seed
+
+if TYPE_CHECKING:   # only for type hints
+    from models.baseline import GPT2Generator
 
 
 class FudgeClassifier(nn.Module):
@@ -77,7 +82,7 @@ class FudgeClassifier(nn.Module):
 
 
 @torch.no_grad()
-def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
+def fudge_generate(generator: GPT2Generator, judge: FudgeClassifier, prompt: str, seed: int,
                    max_new_tokens: int = 40, top_k: int = 50,
                    strength: float = 1.0, temperature: float = 1.0,
                    extra_judges: list[tuple[FudgeClassifier, float]] = (),
@@ -142,7 +147,7 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
 
     for step in range(max_new_tokens):
         # 1. GPT-2's opinion on the next token.
-        out = model(input_ids=next_input, past_key_values=past, use_cache=True)
+        out = model(input_ids=next_input, use_cache=True, **cache_kwargs(model, past))
         past = out.past_key_values
         log_probs = F.log_softmax(out.logits[0, -1] / temperature, dim=-1)  # (vocab,)
         if target_length is not None:

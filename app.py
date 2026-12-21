@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import html
 import os
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 import streamlit as st
@@ -31,6 +32,11 @@ from src.demo_backend import (FUDGE_METHODS, MAX_PROMPT_CHARS, METHODS, PPLM_MET
                               generate, judge_trajectory, size_mb, validate_prompt,
                               weights_url)
 from src.preprocessing import _FOOD_RE
+
+if TYPE_CHECKING:   # only for type hints, nothing is imported at run time
+    from models.baseline import GPT2Generator
+    from src.demo_backend import Result
+    from src.evaluation import SentimentJudge
 
 CONFIG_PATH = os.environ.get("CTG_CONFIG", "configs/config.yaml")
 
@@ -44,7 +50,7 @@ st.set_page_config(page_title="Controllable text generation", page_icon="🎛️
 # ---------------------------------------------------------------------------
 
 @st.cache_resource(show_spinner="Loading GPT-2 small...")
-def load_generator(model_name: str):
+def load_generator(model_name: str) -> GPT2Generator:
     """GPT-2 small, on CPU."""
     import torch
 
@@ -57,7 +63,7 @@ def load_generator(model_name: str):
 
 @st.cache_resource(show_spinner="Loading the FUDGE judges...")
 def load_fudge_judge(path: str, url: str | None, vocab_size: int, emb_dim: int,
-                     hidden_dim: int):
+                     hidden_dim: int) -> tuple[Any, str]:
     """A FUDGE judge, or None, plus a message saying where it came from."""
     from models.advanced import load_judge
 
@@ -73,7 +79,8 @@ def load_fudge_judge(path: str, url: str | None, vocab_size: int, emb_dim: int,
 
 
 @st.cache_resource(show_spinner="Loading the PPLM discriminator...")
-def load_pplm_discriminator(path: str, url: str | None, hidden_size: int):
+def load_pplm_discriminator(path: str, url: str | None,
+                            hidden_size: int) -> tuple[Any, str]:
     """The PPLM discriminator, or None, plus a message."""
     from models.pplm import load_discriminator
 
@@ -88,7 +95,7 @@ def load_pplm_discriminator(path: str, url: str | None, hidden_size: int):
 
 
 @st.cache_resource(show_spinner="Loading the DistilBERT sentiment judge...")
-def load_sentiment_judge(model_name: str):
+def load_sentiment_judge(model_name: str) -> SentimentJudge:
     """The independent judge used in the evaluation (DistilBERT, SST-2)."""
     from src.evaluation import SentimentJudge
 
@@ -140,7 +147,7 @@ def highlight_food(text: str) -> str:
         escaped)
 
 
-def show_text(result) -> None:
+def show_text(result: Result) -> None:
     """Prompt in bold, continuation after it, food words highlighted."""
     prefix = ""
     if result.gpt2_prefix:
@@ -157,6 +164,7 @@ def show_text(result) -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    """Build the page: sidebar controls, prompt box, generated texts, scores."""
     try:
         config = load_config(CONFIG_PATH)
     except Exception as err:

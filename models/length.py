@@ -20,7 +20,12 @@ longer, and it ends with a complete sentence.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
+
+if TYPE_CHECKING:   # only for type hints
+    from transformers import PreTrainedTokenizerBase
 
 _END_CHARS = (".", "!", "?")
 _CLOSERS = ('"', "'", ")", "”", "’")
@@ -35,14 +40,14 @@ def _is_sentence_end(token: str) -> bool:
     return bool(text) and text.endswith(_END_CHARS) and not any(c.isalnum() for c in text)
 
 
-def sentence_end_ids(tokenizer) -> torch.Tensor:
+def sentence_end_ids(tokenizer: PreTrainedTokenizerBase) -> torch.Tensor:
     """Ids of every vocabulary token that finishes a sentence."""
     ids = [i for i in range(len(tokenizer))
            if _is_sentence_end(tokenizer.decode([i]))]
     return torch.tensor(ids, dtype=torch.long)
 
 
-def stop_ids(tokenizer) -> torch.Tensor:
+def stop_ids(tokenizer: PreTrainedTokenizerBase) -> torch.Tensor:
     """Ids that would end the text too early: end-of-text and line breaks."""
     ids = [i for i in range(len(tokenizer)) if "\n" in tokenizer.decode([i])]
     if tokenizer.eos_token_id is not None:

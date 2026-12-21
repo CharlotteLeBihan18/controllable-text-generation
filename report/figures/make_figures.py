@@ -5,8 +5,8 @@ Run from the repository root:  python report/figures/make_figures.py
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+matplotlib.use("Agg")  # draw to files, no window needed
+import matplotlib.pyplot as plt  # noqa: E402  (must come after matplotlib.use)
 
 OUT = Path(__file__).parent
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET = (

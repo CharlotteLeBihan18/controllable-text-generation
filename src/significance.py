@@ -17,13 +17,14 @@ pure luck. Two tools tell luck and real effects apart:
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Sequence
 
 import numpy as np
 import pandas as pd
 
 
-def bootstrap_ci(values, stat: Callable = np.mean, n_boot: int = 10000,
+def bootstrap_ci(values: Sequence[float] | np.ndarray, stat: Callable = np.mean,
+                 n_boot: int = 10000,
                  alpha: float = 0.05, seed: int = 0) -> tuple[float, float, float]:
     """Point estimate and (1 - alpha) bootstrap confidence interval.
 
@@ -46,7 +47,9 @@ def bootstrap_ci(values, stat: Callable = np.mean, n_boot: int = 10000,
     return float(stat(values)), float(low), float(high)
 
 
-def paired_permutation_test(a, b, n_perm: int = 10000, seed: int = 0) -> float:
+def paired_permutation_test(a: Sequence[float] | np.ndarray,
+                            b: Sequence[float] | np.ndarray,
+                            n_perm: int = 10000, seed: int = 0) -> float:
     """Two-sided p-value for "methods A and B have the same mean".
 
     Args:

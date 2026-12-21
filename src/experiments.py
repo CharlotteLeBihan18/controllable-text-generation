@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 import pandas as pd
@@ -86,7 +87,9 @@ def part_ablations(config: dict, generator: GPT2Generator) -> None:
     lam, k = f["combo_strength"], gen["top_k"]
     n = gen["max_new_tokens"]
 
-    def fudge(judge, strength=lam, top_k=k, extra=()):
+    def fudge(judge: torch.nn.Module, strength: float = lam, top_k: int = k,
+              extra: tuple | list = ()) -> Callable[[str, int], str]:
+        """A ``(prompt, seed) -> text`` function for one FUDGE setting."""
         return lambda pr, sd: fudge_generate(generator, judge, pr, sd, max_new_tokens=n,
                                              top_k=top_k, strength=strength,
                                              extra_judges=extra)
