@@ -185,7 +185,7 @@ FUDGE λ = 3, top-k 50, judge trained on 64 tokens, unless stated. 20 prompts ×
 
 ### Error analysis
 
-`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of 1,600 texts). I then read **153 of the 459 non-repetition failures** (every third one, across all methods) plus a sample of the 115 repetition failures, and sorted them by hand.
+`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of the 1,400 texts of the seven steered methods; plain GPT-2 is not counted because it does not steer). I then read **153 of the 459 non-repetition failures** (every third one, across all methods) plus a sample of the 115 repetition failures, and sorted them by hand.
 
 Automatic types:
 
