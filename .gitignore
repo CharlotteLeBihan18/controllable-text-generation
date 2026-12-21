@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# Downloaded datasets and generated files are not committed (they can be rebuilt).
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+results/*
+!results/.gitkeep
+# Model checkpoints are too big for GitHub.
+checkpoints/
+*.pt
+*.bin
+*.safetensors

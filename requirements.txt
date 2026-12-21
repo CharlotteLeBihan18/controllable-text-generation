@@ -1,0 +1,14 @@
+# Core deep learning stack
+torch>=2.1
+transformers>=4.40
+
+# Datasets (Yelp reviews for training the FUDGE classifier in week 2)
+datasets>=2.18
+
+# Config files, tables of results, progress bars
+pyyaml>=6.0
+pandas>=2.0
+tqdm>=4.66
+
+# Tests
+pytest>=8.0

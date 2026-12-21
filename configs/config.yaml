@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------
+# Main configuration for the project.
+# Every script reads this file, so changing a value here changes
+# it everywhere. Keeping all settings in one place is what makes
+# the experiments reproducible.
+# ---------------------------------------------------------------
+
+# Random seeds. Each prompt is generated once per seed, so with
+# 3 seeds and 5 prompts we get 15 texts per method.
+# Fixing the seeds means re-running gives exactly the same texts.
+seeds: [0, 1, 2]
+
+model:
+  name: gpt2            # the 124M-parameter GPT-2 from Hugging Face
+
+generation:
+  max_new_tokens: 40    # length of each continuation, in tokens
+  do_sample: true       # sample instead of always taking the most likely token
+  top_k: 50             # only sample among the 50 most likely tokens
+  top_p: 0.95           # ... and among those, the smallest set covering 95% of the probability
+  temperature: 1.0      # 1.0 = use GPT-2's probabilities unchanged
+
+# Starting sentences ("prompts") that GPT-2 will continue.
+# They are neutral on purpose, so the model is not pushed
+# towards positive or negative by the prompt itself.
+prompts:
+  - "The restaurant was"
+  - "My experience with the staff"
+  - "The food at this place"
+  - "I went there last night and"
+  - "Overall, the service"
+
+# Baseline 2 adds this text in front of every prompt.
+# This is the simplest form of "control": just ask in the prompt.
+prompt_prefix: "Positive review: "
+
+# Sentiment we want the generated text to have.
+target_sentiment: POSITIVE
+
+evaluation:
+  # Ready-made sentiment classifier used as an independent "judge".
+  # It was fine-tuned on SST-2 (movie review sentences, positive/negative).
+  sentiment_model: distilbert-base-uncased-finetuned-sst-2-english
+
+output_dir: results
