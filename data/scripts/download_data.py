@@ -5,7 +5,7 @@ Usage (from the repository root):
     python data/scripts/download_data.py --n 20000
 
 Yelp Polarity has 560,000 training reviews labelled 0 (negative) or
-1 (positive). A sample is enough to train the FUDGE classifier in week 2.
+1 (positive). A sample is enough to train the FUDGE and PPLM classifiers.
 """
 
 from __future__ import annotations

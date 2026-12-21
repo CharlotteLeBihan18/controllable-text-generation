@@ -1,6 +1,6 @@
 """Metrics used to compare generation methods.
 
-Week 1 metrics:
+Metrics:
 
 * **Control accuracy**: share of generated texts that an independent
   sentiment classifier (the "judge") labels with the target sentiment.
@@ -10,8 +10,6 @@ Week 1 metrics:
 
 * **Topic rate**: share of generated continuations that mention food
   (at least one word from ``FOOD_WORDS``). Measures the second control.
-
-Week 2 metric:
 
 * **Perplexity**: how surprised a *bigger* language model (GPT-2 medium) is
   by the generated text. Lower = more fluent, natural text. Steering can push

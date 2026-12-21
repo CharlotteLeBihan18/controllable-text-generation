@@ -2,7 +2,7 @@
 
 Steering GPT-2 toward a sentiment, topic and length with FUDGE and PPLM. NLP 2026 project (option 4).
 
-> Status: week 3, FUDGE, PPLM, FUDGE + prefix and a positive + food control, all compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
+> Status: FUDGE, PPLM, FUDGE + prefix and a positive + food control are in place, all compared with the baselines. Sections marked *TODO* are filled in as the project progresses.
 
 ## Overview
 
@@ -64,7 +64,7 @@ python -m src.training --config configs/config.yaml --what topic   # FUDGE food 
 python -m src.training --config configs/config.yaml --what pplm    # PPLM discriminator
 ```
 
-Or run `notebooks/fudge.ipynb` on Colab (T4 GPU): the whole week 2 pipeline takes about 6 minutes.
+Or run `notebooks/fudge.ipynb` on Colab (T4 GPU): the whole FUDGE pipeline takes about 6 minutes. `notebooks/pplm_and_combinations.ipynb` trains every classifier and runs every method (about 30 minutes).
 
 ## Evaluation
 
@@ -73,15 +73,17 @@ Run the baselines and print the metrics:
 ```bash
 python -m src.inference --config configs/config.yaml           # baselines
 python -m src.inference --config configs/config.yaml --fudge   # baselines + FUDGE + perplexity
-python -m src.inference --config configs/config.yaml --week3   # + PPLM, FUDGE + prefix, positive + food (~30 min on a T4)
+python -m src.inference --config configs/config.yaml --all     # + PPLM, FUDGE + prefix, positive + food (~30 min on a T4)
 ```
 
-Or open `notebooks/exploration.ipynb` in Google Colab.
+Or open `notebooks/baselines.ipynb` in Google Colab.
 
 Metrics:
 - **Control accuracy**: share of generated texts that the sentiment judge labels with the target sentiment.
 - **Distinct-1 / Distinct-2**: share of unique words / word pairs; low values mean repetitive text.
 - **Perplexity**: median perplexity of the continuation under GPT-2 medium; lower = more fluent.
+
+### Baselines and FUDGE
 
 Results: 5 prompts × 10 seeds = 50 texts per method, target POSITIVE.
 
@@ -94,13 +96,13 @@ Results: 5 prompts × 10 seeds = 50 texts per method, target POSITIVE.
 | FUDGE λ = 3 | 0.78 | 0.432 | **0.903** | 19.3 |
 | FUDGE λ = 10 | 0.84 | 0.418 | 0.889 | 21.8 |
 
-Findings so far:
+Findings:
 - FUDGE works: the positive rate rises steadily with λ, from 56% (judge off) to 84%.
 - It does not beat the prompt prefix on control (84% vs 88%). With 50 texts per method one text is 2 points, so the two are within noise.
 - FUDGE keeps the text more varied than the prefix (distinct-2 0.89 vs 0.81), but fluency drops as λ grows (perplexity 19 → 22).
 - The judge is the bottleneck: it is only 71% right after 5 tokens, so early steering is noisy.
 
-### Week 3: PPLM, FUDGE + prefix, positive + food
+### PPLM, FUDGE + prefix, positive + food
 
 Same 5 prompts × 10 seeds = 50 texts per method. "Food" = share of continuations mentioning food; "Both" = positive *and* about food.
 
@@ -157,9 +159,9 @@ controllable-text-generation/
 │   ├── evaluation.py       # sentiment judge, control accuracy, distinct-n
 │   └── inference.py        # runs and scores the baselines
 ├── notebooks/
-│   ├── exploration.ipynb   # week 1 baselines, runs on Colab
-│   ├── fudge.ipynb         # week 2 FUDGE
-│   └── week3.ipynb         # week 3 PPLM, FUDGE + prefix, positive + food
+│   ├── baselines.ipynb               # GPT-2 baselines, runs on Colab
+│   ├── fudge.ipynb                   # FUDGE
+│   └── pplm_and_combinations.ipynb   # PPLM, FUDGE + prefix, positive + food
 ├── configs/
 │   └── config.yaml         # all settings and seeds
 ├── tests/

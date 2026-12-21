@@ -7,8 +7,8 @@
 
 # Random seeds. Each prompt is generated once per seed, so with
 # 10 seeds and 5 prompts we get 50 texts per method.
-# (Week 1 used 3 seeds = 15 texts; with so few texts one text more or less
-# moved the accuracy by ~7 points, too noisy to compare methods.)
+# (With 3 seeds = 15 texts, one text more or less moves the accuracy by
+# ~7 points, too noisy to compare methods.)
 # Fixing the seeds means re-running gives exactly the same texts.
 seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
@@ -47,7 +47,7 @@ evaluation:
   # Different from the generator so no method grades its own homework.
   perplexity_model: gpt2-medium
 
-# FUDGE (week 2): the judge and how strongly it steers.
+# FUDGE: the judge and how strongly it steers.
 fudge:
   data_path: data/raw/yelp_polarity_sample.csv   # from download_data.py
   max_length: 64          # tokens kept per review (our texts are ~45 tokens)
@@ -62,12 +62,12 @@ fudge:
   # λ values to try. 0 = judge switched off (plain top-k sampling),
   # 1 = the paper's formula, higher = stronger steering.
   strengths: [0, 1, 3, 10]
-  # Week 3 settings: the strength used when FUDGE is combined with the
-  # prefix or with the topic judge (λ = 3 was the best trade-off in week 2).
+  # Strength used when FUDGE is combined with the prefix or with the topic
+  # judge (λ = 3 was the best trade-off when FUDGE was used alone).
   combo_strength: 3
   topic_strength: 3
 
-# PPLM (week 3): gradient nudging of GPT-2's keys and values.
+# PPLM: gradient nudging of GPT-2's keys and values.
 pplm:
   n_reviews: 20000        # reviews used to train the discriminator
   learning_rate: 0.001
@@ -83,7 +83,7 @@ pplm:
   gm_scale: 0.95            # weight of the nudged distribution in the final mix
   topic_stepsize: 0.04      # for PPLM positive + food
 
-# Second control (week 3): positive AND about food.
+# Second control: positive AND about food.
 topic:
   name: food
   # Prompt-prefix baseline for the two controls together.

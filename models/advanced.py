@@ -1,4 +1,4 @@
-"""Controlled generation methods: FUDGE (week 2) and PPLM (later).
+"""Controlled generation with FUDGE (PPLM is in ``models/pplm.py``).
 
 * **FUDGE** (Yang & Klein, 2021): at every decoding step, take GPT-2's top-k
   candidate next tokens, ask a small classifier "if I add this token, how

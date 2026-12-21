@@ -68,7 +68,7 @@ def test_gpt2_generation_is_reproducible():
     assert len(a) > 0      # something was generated
 
 
-# ---------- FUDGE (week 2) ----------
+# ---------- FUDGE ----------
 
 def test_fudge_classifier_gives_one_score_per_prefix():
     torch = pytest.importorskip("torch")
@@ -177,7 +177,7 @@ def test_fudge_prefix_is_not_in_the_output():
     assert len(out.split()) == 5     # only the 5 new tokens, no prompt or prefix
 
 
-# ---------- PPLM (week 3) ----------
+# ---------- PPLM ----------
 
 def test_pplm_runs_and_is_reproducible():
     from models.pplm import PPLMDiscriminator, pplm_generate
@@ -217,7 +217,7 @@ def test_pplm_leaves_gpt2_unchanged():
     assert hooks() == hooks_before      # our hooks were removed
 
 
-# ---------- topic control (week 3) ----------
+# ---------- topic control ----------
 
 def test_mentions_food():
     assert mentions_food("Great pizza and friendly staff")

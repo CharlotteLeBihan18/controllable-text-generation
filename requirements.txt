@@ -2,7 +2,7 @@
 torch>=2.1
 transformers>=4.40
 
-# Datasets (Yelp reviews for training the FUDGE classifier in week 2)
+# Datasets (Yelp reviews for training the FUDGE and PPLM classifiers)
 datasets>=2.18
 
 # Config files, tables of results, progress bars

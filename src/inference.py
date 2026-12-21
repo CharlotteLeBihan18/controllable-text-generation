@@ -4,9 +4,9 @@ Usage (from the repository root):
 
     python -m src.inference --config configs/config.yaml             # baselines only
     python -m src.inference --config configs/config.yaml --fudge     # + FUDGE
-    python -m src.inference --config configs/config.yaml --week3     # + PPLM, combos
+    python -m src.inference --config configs/config.yaml --all       # + PPLM, combos
 
-``--fudge`` needs a trained judge (``python -m src.training``); ``--week3``
+``--fudge`` needs a trained judge (``python -m src.training``); ``--all``
 also needs the topic judge and the PPLM discriminator (see ``src/training.py``).
 
 For every prompt and every seed in the config, the script generates one
@@ -101,12 +101,12 @@ def run_fudge(config: dict, generator: GPT2Generator | None = None) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-def run_week3(config: dict, generator: GPT2Generator | None = None) -> pd.DataFrame:
-    """Generate texts for every week 3 method, on the usual prompts and seeds.
+def run_all_methods(config: dict, generator: GPT2Generator | None = None) -> pd.DataFrame:
+    """Generate texts with every method, on the usual prompts and seeds.
 
     Methods (50 texts each with 5 prompts x 10 seeds):
 
-    * ``plain_gpt2``, ``prompt_prefix``: the week 1 baselines.
+    * ``plain_gpt2``, ``prompt_prefix``: the two baselines.
     * ``fudge``: FUDGE, positive judge, λ = ``combo_strength``.
     * ``fudge+prefix``: the same, with "Positive review: " in front for GPT-2 only.
     * ``pplm_s<stepsize>``: PPLM with the sentiment discriminator.
@@ -230,7 +230,7 @@ def main() -> None:
     parser.add_argument("--config", default="configs/config.yaml")
     parser.add_argument("--fudge", action="store_true",
                         help="also run FUDGE and compute perplexity for every method")
-    parser.add_argument("--week3", action="store_true",
+    parser.add_argument("--all", action="store_true",
                         help="run PPLM, FUDGE + prefix and the positive + food methods")
     args = parser.parse_args()
 
@@ -238,9 +238,9 @@ def main() -> None:
     out_dir = Path(config["output_dir"])
     out_dir.mkdir(exist_ok=True)
 
-    if args.week3:
-        df = score(run_week3(config), config)
-        df.to_csv(out_dir / "week3.csv", index=False)
+    if args.all:
+        df = score(run_all_methods(config), config)
+        df.to_csv(out_dir / "all_methods.csv", index=False)
     elif not args.fudge:
         df = run_baselines(config)
         df.to_csv(out_dir / "baselines.csv", index=False)
