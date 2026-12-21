@@ -1,3 +1,8 @@
+# CPU-only PyTorch wheels (the default PyPI wheel bundles several GB of CUDA
+# libraries, too big for Streamlit Community Cloud). On a machine that already
+# has a CUDA build of torch, such as Colab, pip keeps the installed one.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 # Core deep learning stack
 torch>=2.1
 transformers>=4.40
