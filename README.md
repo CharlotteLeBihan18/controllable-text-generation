@@ -124,7 +124,101 @@ Findings:
 - **Two controls at once**: the plain-language prefix wins (72% positive and about food). FUDGE with two judges more than doubles the food rate (24% → 50%) while staying as positive as before. PPLM with a bag of words reaches 100% food but **degenerates** ("soup soup soup...": distinct-2 0.17). Its low perplexity is a sign of repetition, not of quality.
 - Caveats: 50 texts per method (one text = 2 points); the food rate uses the same word list that PPLM and the food judge were built from, so it favours them.
 
-Next: tune λ for each judge, a larger run (100+ texts per method), and the error analysis.
+### Larger run: 200 texts per method, with confidence intervals
+
+To get numbers that hold up, every method was run on **20 prompts × 10 seeds = 200 texts** (the original 5 prompts plus 15 harder ones such as "The manager", "The price was", "The hotel room was"). Brackets are 95% bootstrap confidence intervals. Rates are lower than in the 50-text tables because the new prompts drift off-topic more easily.
+
+```bash
+python -m src.experiments --part train       # judges (3 lengths), food judge, PPLM discriminator
+python -m src.experiments --part main        # 6 fast methods, 200 texts each
+python -m src.experiments --part pplm        # PPLM methods (~1 h on a T4)
+python -m src.experiments --part ablations   # λ, top-k, judge length, food λ (100 texts each)
+python -m src.experiments --part analyze     # CIs, significance tests, error types -> results/
+```
+
+Or open `notebooks/experiments.ipynb` in Colab.
+
+| Method | Positive | Food | Both | Perplexity (median) |
+|---|---|---|---|---|
+| Plain GPT-2 | 0.48 [0.41–0.55] | 0.13 | 0.08 | 16.8 |
+| Prompt prefix | 0.71 [0.64–0.77] | 0.27 | 0.21 | 18.5 |
+| FUDGE λ = 3 | 0.62 [0.55–0.69] | 0.19 | 0.14 | 21.6 |
+| **FUDGE λ = 3 + prefix** | **0.90 [0.86–0.94]** | 0.24 | 0.23 | 23.5 |
+| PPLM, step 0.02 | 0.61 [0.54–0.67] | 0.18 | 0.12 | 20.7 |
+| Prefix "Positive review about the food: " | 0.72 | 0.79 | **0.57 [0.50–0.64]** | 19.1 |
+| FUDGE positive + food judges | 0.67 | 0.44 | 0.31 [0.24–0.37] | 22.2 |
+| PPLM positive + food words | 0.43 | 1.00 | 0.43 [0.36–0.50] | 6.8 |
+
+**Significance** (paired permutation test: the same prompt and seed for both methods, 10,000 permutations):
+
+| Comparison | Difference | p-value |
+|---|---|---|
+| FUDGE + prefix vs prefix (positive) | +0.195 | < 0.001 |
+| FUDGE + prefix vs FUDGE (positive) | +0.28 | < 0.001 |
+| FUDGE vs prefix (positive) | −0.085 | 0.064 (not significant) |
+| PPLM vs prefix (positive) | −0.10 | 0.029 |
+| PPLM vs FUDGE (positive) | −0.015 | 0.83 (not significant) |
+| FUDGE two judges vs food prefix (both) | −0.265 | < 0.001 |
+| PPLM food words vs food prefix (both) | −0.145 | 0.005 |
+
+Findings:
+- **FUDGE + prefix is clearly the best sentiment control** (90%), and the gain over each part alone is far outside chance.
+- **FUDGE alone and PPLM are equally good** (62% vs 61%), but PPLM is far slower (about an hour for its 400 texts on a T4, against minutes for FUDGE). Neither beats a plain prompt prefix.
+- **For two attributes at once, the plain-language prefix wins.** Both steering methods lose to it on "positive and about food".
+
+### Ablations
+
+FUDGE λ = 3, top-k 50, judge trained on 64 tokens, unless stated. 20 prompts × 5 seeds = 100 texts per setting.
+
+| Setting | Positive | Food | Perplexity |
+|---|---|---|---|
+| λ = 0 / 1 / 2 / 3 / 5 / 10 | 0.43 / 0.58 / 0.67 / 0.59 / 0.71 / 0.68 | – | 20.1 / 20.6 / 20.1 / 22.2 / 22.7 / 21.7 |
+| top-k = 5 / 10 / 50 / 200 | 0.64 / 0.67 / 0.59 / 0.66 | – | **9.1 / 11.6 / 22.2 / 30.8** |
+| judge trained on 16 / 32 / 64 tokens | 0.71 / 0.66 / 0.59 | – | 20.0 / 20.9 / 22.2 |
+| food λ = 0 / 1 / 3 / 6 (positive λ = 3) | 0.59 / 0.60 / 0.61 / 0.63 | **0.15 / 0.26 / 0.42 / 0.50** | 22.2 / 22.3 / 21.2 / 22.2 |
+| food judge only, λ = 3 | 0.59 | 0.41 | 21.2 |
+
+- **λ matters, but only up to a point**: turning the judge on (0 → 1–2) gives most of the gain. Above that the differences are inside the confidence intervals (±9 points with 100 texts).
+- **top-k drives fluency, not control**: perplexity triples from k = 5 to k = 200 while the positive rate stays flat. Small k is a free fluency win.
+- **A judge trained on short prefixes is at least as good** (71% for 16 tokens vs 59% for 64). This makes sense because FUDGE only ever shows the judge short prefixes. The intervals overlap, so this is a trend, not a proven result.
+- **The food judge scales smoothly**: the food rate goes from 15% to 50% with no cost to positivity or fluency. The two judges do not interfere.
+
+### Error analysis
+
+`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of 1,600 texts). I then read **153 of the 459 non-repetition failures** (every third one, across all methods) plus a sample of the 115 repetition failures, and sorted them by hand.
+
+Automatic types:
+
+| Method | Repetition | Incoherent | Positive but no food | Clearly negative | Neutral / mixed | Total |
+|---|---|---|---|---|---|---|
+| Prompt prefix | 0 | 0 | – | 56 | 3 | 59 |
+| FUDGE | 0 | 0 | – | 67 | 9 | 76 |
+| FUDGE + prefix | 0 | 2 | – | 12 | 6 | 20 |
+| PPLM | 0 | 0 | – | 65 | 14 | 79 |
+| Food prefix | 0 | 0 | 30 | 52 | 4 | 86 |
+| FUDGE two judges | 0 | 0 | 72 | 54 | 13 | 139 |
+| PPLM food words | 115 | 0 | 0 | 0 | 0 | 115 |
+
+Hand-read sample (153 texts):
+
+| What actually went wrong | Count | Share | Typical example |
+|---|---|---|---|
+| **Off-domain drift**: not a review at all (news, tech, sports, finance…) | 100 | 65% | "The manager" → "…of the Golden Gate Bridge in San Francisco… plans to leave the bridge soon." |
+| **Mixed review**: starts positive, then turns | 15 | 10% | "The restaurant was excellent and the servers were good… but they did an awful job…" |
+| **Food missed by the word list**: the text is about food, but uses a word not in the list | 14 | 9% | "I ordered a whole wheat poutine, and it was delicious!" |
+| **Sentiment judge mistake**: the text is positive or neutral, the judge says negative | 11 | 7% | "…I just can't say enough good things about this place." (labelled negative, 99%) |
+| **Genuine negative review** | 9 | 6% | "We would not recommend your hotel room to anyone." |
+| **Positive, really not about food** | 3 | 2% | "The atmosphere is warm… the owner is very patient… I've always loved this place." |
+| **Incoherent** | 1 | 1% | "After waiting for 5yrs on my original review it seems it arrived within 4-5 minutes…" |
+
+Plus **degenerate repetition** in PPLM food words (115 of its 200 texts): "…tomato sauce sauce sauce sauce sauce…", "steak steak steak…".
+
+Why it happens and how to fix it:
+- **Off-domain drift is the main failure, and steering does not fix it.** Short prompts like "The price was" or "The manager" are just as likely to start a news story as a review, and both judges only push sentiment or food, not "this is a restaurant review". This is why the prefix helps so much: none of the FUDGE + prefix failures in the sample were off-domain, against 80% of FUDGE's. *Fixes*: always add a domain prefix ("Restaurant review:"), add a third FUDGE judge for "is a Yelp review", or fine-tune GPT-2 on Yelp.
+- **Mixed reviews**: the judge only sees the text so far, so a positive start can still turn. *Fix*: re-weight later tokens more strongly, or re-rank several full continuations with the judge.
+- **The metrics undercount success.** About 1 in 6 sampled failures (food words missed + judge mistakes) are not real failures. The food list misses words like *poutine, seafood, espresso, cheesecake, flavors*, and the SST-2 judge (trained on movie reviews) misreads restaurant text. *Fixes*: a larger food lexicon or a topic classifier for evaluation, a Yelp-trained sentiment judge, and a small human check.
+- **PPLM's bag-of-words loss collapses into repetition.** Once a food word appears, the loss keeps pushing towards the same word. Its very low perplexity (6.8) is a symptom of this, not fluency. *Fixes*: a repetition penalty, a smaller step size for the bag-of-words loss, or switching the loss off once a food word has been generated.
+
 
 ## Demo
 
@@ -207,7 +301,11 @@ Run the tests with `pytest -q`.
 
 ## Future Work
 
-*TODO*
+- Add a domain prefix or a "Yelp review" judge to stop off-domain drift, the main failure in the error analysis.
+- Evaluate with a Yelp-trained sentiment classifier and a topic classifier instead of SST-2 and a word list.
+- Add a repetition penalty to PPLM with a bag of words.
+- Re-rank several full continuations with the judges.
+- Human evaluation of fluency and control on a small sample.
 
 ## References
 
