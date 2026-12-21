@@ -42,10 +42,10 @@ if TYPE_CHECKING:   # only for type hints
 
 RESULTS = Path("results")
 
-FEW_SHOT = [
-    ("dog, frisbee, catch, throw", "The dog jumps to catch the frisbee that the boy throws."),
-    ("field, look, stand", "A man stands in the middle of a field and looks at the sky."),
-    ("kid, room, dance", "The kids dance together in the living room."),
+FEW_SHOT = [  # hand-written; concept sets that also appear in the evaluation are dropped
+    ("apple, tree, pick", "She climbs the tree to pick a ripe apple."),
+    ("car, wash, water", "He uses a hose to wash the car with water."),
+    ("music, crowd, play", "The band plays loud music for a large crowd."),
 ]
 
 
@@ -62,6 +62,8 @@ def load_commongen(n_sets: int) -> pd.DataFrame:
     grouped = (data.groupby("concept_set_idx", sort=True)
                    .agg(concepts=("concepts", "first"), references=("target", list))
                    .reset_index())
+    shown = {frozenset(c.split(", ")) for c, _ in FEW_SHOT}
+    grouped = grouped[~grouped["concepts"].map(lambda c: frozenset(c) in shown)]
     return grouped.head(n_sets)
 
 
@@ -94,7 +96,7 @@ def words(text: str) -> list[str]:
 
 def coverage(sentence: str, concepts: list[str]) -> float:
     """Share of concepts that appear in ``sentence`` in some regular form."""
-    present = set(words(sentence))
+    present = set(words(sentence or ""))
     return sum(bool(word_forms(c) & present) for c in concepts) / len(concepts)
 
 
@@ -177,6 +179,7 @@ def rouge_l(hypotheses: list[str], references: list[list[str]]) -> float:
 def summarize_commongen(df: pd.DataFrame) -> pd.DataFrame:
     """BLEU-4, ROUGE-L, mean coverage and share with every concept, per method."""
     rows = []
+    df = df.assign(sentence=df["sentence"].fillna(""))
     for method, g in df.groupby("method", sort=False):
         rows.append({
             "method": method, "n": len(g),
@@ -185,6 +188,7 @@ def summarize_commongen(df: pd.DataFrame) -> pd.DataFrame:
             "coverage": round(g["coverage"].mean(), 3),
             "all_concepts": round((g["coverage"] == 1).mean(), 3),
             "mean_words": round(g["sentence"].map(lambda s: len(s.split())).mean(), 1),
+            "empty": round((g["sentence"] == "").mean(), 3),
         })
     return pd.DataFrame(rows)
 
