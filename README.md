@@ -32,7 +32,7 @@ Each method is evaluated on the trade-off between **control** (did we get the at
 ## Installation
 
 Prerequisites:
-- Python 3.8+
+- Python 3.11+ (the pinned versions in `requirements.txt` need it)
 - CUDA (optional, recommended; Google Colab's free GPU is enough)
 
 Setup:
@@ -47,6 +47,11 @@ pip install -r requirements.txt
 
 - **Yelp Polarity** (Hugging Face `fancyzhx/yelp_polarity`): 560k train / 38k test reviews, labelled positive or negative, balanced. Used to train the FUDGE classifier.
 - Download a sample: `python data/scripts/download_data.py --n 20000`
+
+Statistics of the 20,000-review sample (`notebooks/exploration.ipynb`):
+- **Labels**: 10,027 positive / 9,973 negative.
+- **Length**: median 123 GPT-2 tokens (10% under 36, 10% over 358); 76% of reviews are longer than the 64 tokens the judges keep. Negative reviews are longer (median 139 tokens vs 108).
+- **Food**: 65% of reviews contain a food word (62% of negative, 68% of positive), and 45% already do in their first 40 tokens, against 13% of plain GPT-2's continuations.
 
 Preprocessing (`src/preprocessing.py`):
 - Rows with an empty text are dropped, and the literal `\n` sequences Yelp uses for line breaks are replaced with spaces.
@@ -155,7 +160,7 @@ python -m src.experiments --part ablations   # λ, top-k, judge length, food λ 
 python -m src.experiments --part analyze     # CIs, significance tests, error types -> results/
 ```
 
-Or open `notebooks/experiments.ipynb` in Colab.
+Or open `notebooks/analysis.ipynb` in Colab.
 
 | Method | Positive | Food | Both | Perplexity (median) |
 |---|---|---|---|---|
@@ -307,7 +312,8 @@ controllable-text-generation/
 │   ├── baselines.ipynb               # GPT-2 baselines, runs on Colab
 │   ├── fudge.ipynb                   # FUDGE
 │   ├── pplm_and_combinations.ipynb   # PPLM, FUDGE + prefix, positive + food
-│   └── experiments.ipynb             # ablations, 200-text runs, error analysis
+│   ├── exploration.ipynb             # Yelp data: label balance, lengths, food words
+│   └── analysis.ipynb                # ablations, 200-text runs, error analysis
 ├── configs/
 │   └── config.yaml         # all settings and seeds
 ├── tests/
