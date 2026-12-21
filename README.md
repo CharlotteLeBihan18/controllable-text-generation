@@ -230,7 +230,7 @@ streamlit run app.py          # then open http://localhost:8501
 ```
 
 What the page offers:
-- **Methods**: plain GPT-2, prompt prefix, FUDGE, FUDGE + prefix and PPLM (PPLM can take a minute or more on CPU, so it defaults to 20 tokens).
+- **Methods**: plain GPT-2, prompt prefix, FUDGE, FUDGE + prefix and PPLM (PPLM is the slow one on CPU: about 20 seconds for 20 tokens on a 4-core machine, against about 1 second for the others).
 - **Controls**: sentiment (positive, negative or none), "also talk about food", λ for each FUDGE judge, the PPLM step size, the length and the seed.
 - **Scores**: DistilBERT's P(positive) for each text (the independent judge used in the evaluation), and the FUDGE judges' P(positive) and P(food) after every token, which shows where the text turned. Food words are highlighted in the text.
 - **Example prompts** to click, **input checks** (empty, too long, control characters) and an error message instead of a crash if a method fails.
