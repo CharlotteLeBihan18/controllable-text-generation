@@ -222,6 +222,8 @@ Why it happens and how to fix it:
 
 ## Demo
 
+**Live demo: https://controllable-text-generation.streamlit.app** (Streamlit Community Cloud, CPU only).
+
 An interactive Streamlit page (`app.py`): type a prompt, pick a method and the controls, and see the generated text next to plain GPT-2 with the same seed.
 
 ```bash
