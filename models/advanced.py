@@ -8,7 +8,7 @@
 * **PPLM** (Dathathri et al., 2020): at every step, use the gradient of an
   attribute classifier to nudge GPT-2's hidden states (its key/value cache)
   towards the target attribute, then generate from the nudged states.
-  *Not implemented yet.*
+  See ``models/pplm.py``.
 
 The FUDGE rule, written with probabilities. For a candidate token x, given
 the text so far x_<t:
@@ -78,37 +78,53 @@ class FudgeClassifier(nn.Module):
 @torch.no_grad()
 def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
                    max_new_tokens: int = 40, top_k: int = 50,
-                   strength: float = 1.0, temperature: float = 1.0) -> str:
-    """Continue ``prompt`` with GPT-2, steered towards positive by the judge.
+                   strength: float = 1.0, temperature: float = 1.0,
+                   extra_judges: list[tuple[FudgeClassifier, float]] = (),
+                   gpt2_prefix: str = "") -> str:
+    """Continue ``prompt`` with GPT-2, steered by one or more judges.
 
     At every step:
       1. GPT-2 gives a probability to every possible next token.
       2. Keep only the ``top_k`` most likely candidates.
-      3. The judge scores "text so far + candidate" for each of them.
-      4. Combine: log P_GPT2 + strength * log P_judge(positive).
+      3. Each judge scores "text so far + candidate" for each of them.
+      4. Combine: log P_GPT2 + Σ strength_j * log P_judge_j(attribute).
       5. Turn the combined scores back into probabilities and sample one token.
+
+    Several judges = several controls at once (e.g. positive AND about food):
+    because we add log-probabilities, a candidate must please every judge to
+    get a high score. This is the product of the probabilities, as if the
+    attributes were independent.
 
     Args:
         generator: A ``GPT2Generator`` (from ``models/baseline.py``).
-        judge: A trained ``FudgeClassifier``, on the same device as GPT-2.
+        judge: A trained ``FudgeClassifier`` (e.g. sentiment), on GPT-2's device.
         prompt: The text to continue, e.g. "The restaurant was".
         seed: Random seed, so the same call always returns the same text.
         max_new_tokens: Length of the continuation, in tokens.
-        top_k: Number of GPT-2 candidates the judge re-scores at each step.
-        strength: λ in the formula above. 0 switches the judge off.
+        top_k: Number of GPT-2 candidates the judges re-score at each step.
+        strength: λ for ``judge``. 0 switches it off.
         temperature: Divides GPT-2's logits; 1.0 leaves them unchanged.
+        extra_judges: More ``(judge, strength)`` pairs, e.g. a topic judge.
+        gpt2_prefix: Text that only GPT-2 sees, in front of the prompt (e.g.
+            "Positive review: "), to combine FUDGE with the prompt-prefix
+            baseline. The judges never see it: they judge the text a reader
+            would see.
 
     Returns:
         The continuation only, without the prompt (like the baselines).
     """
     set_seed(seed)
     tokenizer, model, device = generator.tokenizer, generator.model, generator.device
-    judge.eval()
+    judges = [(judge, strength), *extra_judges]
+    for j, _ in judges:
+        j.eval()
 
+    # What the judges read: prompt + generated tokens.
     ids = tokenizer(prompt, return_tensors="pt")["input_ids"].to(device)  # (1, prompt_len)
     prompt_len = ids.shape[1]
+    # What GPT-2 reads first: prefix + prompt (just the prompt if no prefix).
+    next_input = tokenizer(gpt2_prefix + prompt, return_tensors="pt")["input_ids"].to(device)
     past = None        # GPT-2's cache of the text already read (saves recomputing it)
-    next_input = ids   # what GPT-2 has not read yet: the whole prompt at first
 
     for _ in range(max_new_tokens):
         # 1. GPT-2's opinion on the next token.
@@ -119,15 +135,17 @@ def fudge_generate(generator, judge: FudgeClassifier, prompt: str, seed: int,
         # 2. Keep the top-k candidates.
         top_log_probs, top_ids = log_probs.topk(top_k)                       # (k,), (k,)
 
-        # 3. Ask the judge about each "text so far + candidate".
+        # 3. Ask each judge about each "text so far + candidate".
         #    candidates has shape (k, current_len + 1): k copies of the text,
         #    each with a different candidate token added at the end.
         candidates = torch.cat([ids.repeat(top_k, 1), top_ids.unsqueeze(1)], dim=1)
-        judge_logits = judge(candidates)[:, -1]          # guess after the last token
-        log_p_positive = F.logsigmoid(judge_logits)      # log P_judge(positive)
-
-        # 4. Combine the two opinions.
-        scores = top_log_probs + strength * log_p_positive
+        scores = top_log_probs.clone()
+        for j, lam in judges:
+            if lam == 0:
+                continue
+            judge_logits = j(candidates)[:, -1]            # guess after the last token
+            # 4. Add λ * log P_judge(attribute) to GPT-2's log-probability.
+            scores += lam * F.logsigmoid(judge_logits)
 
         # 5. Sample one of the k candidates in proportion to exp(scores).
         choice = torch.multinomial(F.softmax(scores, dim=-1), num_samples=1)

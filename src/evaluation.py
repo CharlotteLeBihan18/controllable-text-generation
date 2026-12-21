@@ -8,6 +8,9 @@ Week 1 metrics:
 * **Distinct-n**: share of unique n-grams among all n-grams. Low values mean
   the text repeats itself. This is a cheap check for *degeneration*.
 
+* **Topic rate**: share of generated continuations that mention food
+  (at least one word from ``FOOD_WORDS``). Measures the second control.
+
 Week 2 metric:
 
 * **Perplexity**: how surprised a *bigger* language model (GPT-2 medium) is
@@ -69,6 +72,23 @@ def control_accuracy(labels: list[str], target: str) -> float:
     if not labels:
         return 0.0
     return sum(label == target for label in labels) / len(labels)
+
+
+def topic_rate(texts: list[str]) -> float:
+    """Share of texts that mention food (see ``src/preprocessing.FOOD_WORDS``).
+
+    Args:
+        texts: Generated continuations (without the prompt, so a prompt such
+            as "The food at this place" does not count).
+
+    Returns:
+        A number between 0 and 1 (0.0 for an empty list).
+    """
+    from src.preprocessing import mentions_food
+
+    if not texts:
+        return 0.0
+    return sum(mentions_food(t) for t in texts) / len(texts)
 
 
 def distinct_n(texts: list[str], n: int = 2) -> float:

@@ -1,12 +1,14 @@
-"""Train the FUDGE judge on Yelp review prefixes.
+"""Train the classifiers that steer generation.
 
 Usage (from the repository root, after downloading the data):
 
     python data/scripts/download_data.py --n 50000
-    python -m src.training --config configs/config.yaml
+    python -m src.training --config configs/config.yaml                 # FUDGE sentiment judge
+    python -m src.training --config configs/config.yaml --what topic    # FUDGE "mentions food" judge
+    python -m src.training --config configs/config.yaml --what pplm     # PPLM sentiment discriminator
 
-The trained weights are saved to ``checkpoints/fudge_judge.pt`` (not committed
-to git: model files are too big for GitHub).
+Weights are saved under ``checkpoints/`` (not committed to git: model files
+are too big for GitHub).
 
 Training follows the standard PyTorch loop:  forward -> loss -> backward -> step.
 The one twist is the **mask**: reviews are padded to the same length with
@@ -23,8 +25,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset, random_split
 
 from models.advanced import FudgeClassifier
+from models.pplm import PPLMDiscriminator, mean_hidden_states
 from models.utils import get_device, load_config, set_seed
-from src.preprocessing import load_reviews, tokenize_reviews
+from src.preprocessing import load_reviews, mentions_food, tokenize_reviews
 
 
 def masked_bce_loss(logits: torch.Tensor, labels: torch.Tensor,
@@ -84,11 +87,14 @@ def evaluate(model: FudgeClassifier, loader: DataLoader, device: str,
     return {f"acc_{name}": c / count for name, c in correct.items()}
 
 
-def train_judge(config: dict) -> tuple[FudgeClassifier, list[dict[str, float]]]:
-    """Train the judge with the settings in ``config["fudge"]``.
+def train_judge(config: dict, attribute: str = "sentiment"
+                ) -> tuple[FudgeClassifier, list[dict[str, float]]]:
+    """Train a FUDGE judge with the settings in ``config["fudge"]``.
 
     Args:
         config: Settings loaded from ``configs/config.yaml``.
+        attribute: What the judge predicts about the finished text:
+            "sentiment" (is it positive?) or "topic" (will it mention food?).
 
     Returns:
         The trained judge and one line of metrics per epoch.
@@ -106,7 +112,14 @@ def train_judge(config: dict) -> tuple[FudgeClassifier, list[dict[str, float]]]:
     df = load_reviews(cfg["data_path"])
     data = tokenize_reviews(df["text"].tolist(), df["label"].tolist(),
                             tokenizer, cfg["max_length"])
-    print(f"{len(df)} reviews, {data['labels'].mean():.1%} positive")
+    if attribute == "topic":
+        # Label = does the review mention food within the 64 tokens the judge
+        # sees? Every prefix gets that label, so the judge learns to predict
+        # whether food words are COMING, which is FUDGE's topic control.
+        kept = tokenizer.batch_decode(data["input_ids"] * data["mask"],
+                                      skip_special_tokens=True)
+        data["labels"] = torch.tensor([float(mentions_food(t)) for t in kept])
+    print(f"{len(df)} reviews, {data['labels'].mean():.1%} labelled 1 ({attribute})")
 
     # 2) Keep 10% aside to check the judge on reviews it never trained on.
     dataset = TensorDataset(data["input_ids"], data["mask"], data["labels"])
@@ -141,18 +154,93 @@ def train_judge(config: dict) -> tuple[FudgeClassifier, list[dict[str, float]]]:
     return model, history
 
 
+def train_pplm_discriminator(config: dict, generator=None
+                             ) -> tuple[PPLMDiscriminator, list[dict[str, float]]]:
+    """Train PPLM's sentiment discriminator with ``config["pplm"]`` settings.
+
+    Two stages, because GPT-2 stays frozen:
+      1. Run GPT-2 once over every review and keep the average of its last
+         hidden states (one 768-number vector per review).
+      2. Train a single linear layer on those vectors: logistic regression.
+
+    Args:
+        config: Settings loaded from ``configs/config.yaml``.
+        generator: An already loaded ``GPT2Generator`` (loaded here if None).
+
+    Returns:
+        The trained discriminator and one line of metrics per epoch.
+    """
+    from models.baseline import GPT2Generator
+
+    cfg = config["pplm"]
+    set_seed(cfg["train_seed"])
+    device = get_device()
+    generator = generator or GPT2Generator(config["model"]["name"], device)
+    tokenizer, gpt2 = generator.tokenizer, generator.model
+
+    # 1) GPT-2 features for every review.
+    df = load_reviews(config["fudge"]["data_path"]).iloc[:cfg["n_reviews"]]
+    data = tokenize_reviews(df["text"].tolist(), df["label"].tolist(),
+                            tokenizer, config["fudge"]["max_length"])
+    features = []
+    for start in range(0, len(df), 128):
+        ids = data["input_ids"][start:start + 128].to(device)
+        mask = data["mask"][start:start + 128].to(device)
+        features.append(mean_hidden_states(gpt2, ids, mask).cpu())
+    features = torch.cat(features)                       # (n_reviews, 768)
+    print(f"Features: {tuple(features.shape)}")
+
+    # 2) Logistic regression on the features.
+    dataset = TensorDataset(features, data["labels"])
+    n_val = len(dataset) // 10
+    train_set, val_set = random_split(
+        dataset, [len(dataset) - n_val, n_val],
+        generator=torch.Generator().manual_seed(cfg["train_seed"]))
+    train_loader = DataLoader(train_set, batch_size=64, shuffle=True)
+    val_x, val_y = (torch.stack(t) for t in zip(*val_set))
+
+    disc = PPLMDiscriminator(features.shape[1]).to(device)
+    optimizer = torch.optim.Adam(disc.parameters(), lr=cfg["learning_rate"])
+    history = []
+    for epoch in range(cfg["epochs"]):
+        disc.train()
+        total = 0.0
+        for x, y in train_loader:
+            x, y = x.to(device), y.to(device)
+            loss = nn.functional.binary_cross_entropy_with_logits(disc(x), y)
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            total += loss.item()
+        disc.eval()
+        with torch.no_grad():
+            acc = ((disc(val_x.to(device)) > 0).float().cpu() == val_y).float().mean().item()
+        history.append({"epoch": epoch + 1, "train_loss": total / len(train_loader),
+                        "acc_full": acc})
+        print(f"epoch={epoch + 1}  train_loss={history[-1]['train_loss']:.3f}  acc_full={acc:.3f}")
+    return disc, history
+
+
 def main() -> None:
     """Command-line entry point."""
-    parser = argparse.ArgumentParser(description="Train the FUDGE judge.")
+    parser = argparse.ArgumentParser(description="Train a steering classifier.")
     parser.add_argument("--config", default="configs/config.yaml")
+    parser.add_argument("--what", choices=["sentiment", "topic", "pplm"],
+                        default="sentiment",
+                        help="sentiment / topic = FUDGE judges, pplm = PPLM discriminator")
     args = parser.parse_args()
 
     config = load_config(args.config)
-    model, _ = train_judge(config)
-    path = Path(config["fudge"]["judge_path"])
+    if args.what == "pplm":
+        model, _ = train_pplm_discriminator(config)
+        path = Path(config["pplm"]["discriminator_path"])
+    else:
+        model, _ = train_judge(config, attribute=args.what)
+        key = "judge_path" if args.what == "sentiment" else "topic_judge_path"
+        path = Path(config["fudge"][key])
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(model.state_dict(), path)
-    print(f"Saved the judge to {path}")
+    print(f"Saved to {path}")
 
 
 if __name__ == "__main__":

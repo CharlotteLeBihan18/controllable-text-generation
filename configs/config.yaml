@@ -58,8 +58,35 @@ fudge:
   epochs: 3
   train_seed: 0
   judge_path: checkpoints/fudge_judge.pt   # not committed (see .gitignore)
+  topic_judge_path: checkpoints/fudge_topic_judge.pt   # "will the text mention food?"
   # λ values to try. 0 = judge switched off (plain top-k sampling),
   # 1 = the paper's formula, higher = stronger steering.
   strengths: [0, 1, 3, 10]
+  # Week 3 settings: the strength used when FUDGE is combined with the
+  # prefix or with the topic judge (λ = 3 was the best trade-off in week 2).
+  combo_strength: 3
+  topic_strength: 3
+
+# PPLM (week 3): gradient nudging of GPT-2's keys and values.
+pplm:
+  n_reviews: 20000        # reviews used to train the discriminator
+  learning_rate: 0.001
+  epochs: 10
+  train_seed: 0
+  discriminator_path: checkpoints/pplm_discriminator.pt
+  # Settings from the PPLM paper's sentiment examples, except top_k = 50
+  # (same as every other method here) and 5 iterations instead of 10 (speed).
+  stepsizes: [0.02, 0.04]   # strength knob: size of each nudge
+  num_iterations: 5         # nudges per generated token
+  gamma: 1.0
+  kl_scale: 0.01            # keeps the nudged distribution close to GPT-2's
+  gm_scale: 0.95            # weight of the nudged distribution in the final mix
+  topic_stepsize: 0.04      # for PPLM positive + food
+
+# Second control (week 3): positive AND about food.
+topic:
+  name: food
+  # Prompt-prefix baseline for the two controls together.
+  prompt_prefix: "Positive review about the food: "
 
 output_dir: results

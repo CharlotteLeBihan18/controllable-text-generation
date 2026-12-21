@@ -20,10 +20,29 @@ into the same tokens.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pandas as pd
 import torch
+
+# Words that show a text is about FOOD, used for the second control (topic).
+# Sentiment words such as "delicious" or "tasty" are left out on purpose,
+# so the topic control does not secretly measure sentiment too.
+FOOD_WORDS = [
+    "food", "pizza", "burger", "burgers", "sushi", "chicken", "steak", "salad",
+    "pasta", "sandwich", "fries", "taco", "tacos", "noodles", "soup", "rice",
+    "dessert", "cake", "bread", "cheese", "meat", "fish", "beef", "pork",
+    "shrimp", "flavor", "dish", "dishes", "menu", "meal", "breakfast", "lunch",
+    "dinner", "brunch", "coffee", "wine", "beer", "appetizer", "sauce",
+    "spicy", "eggs", "bacon", "chocolate", "curry", "ramen",
+]
+_FOOD_RE = re.compile(r"\b(" + "|".join(sorted(set(FOOD_WORDS))) + r")\b", re.IGNORECASE)
+
+
+def mentions_food(text: str) -> bool:
+    """True if ``text`` contains at least one word from ``FOOD_WORDS``."""
+    return _FOOD_RE.search(text) is not None
 
 
 def load_reviews(csv_path: str | Path) -> pd.DataFrame:

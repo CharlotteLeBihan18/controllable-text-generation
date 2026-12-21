@@ -9,7 +9,8 @@ import random
 import pytest
 
 from models.utils import load_config, set_seed
-from src.evaluation import control_accuracy, distinct_n
+from src.evaluation import control_accuracy, distinct_n, topic_rate
+from src.preprocessing import mentions_food
 
 
 # ---------- configuration ----------
@@ -101,11 +102,14 @@ def test_masked_loss_ignores_padding():
     assert masked_bce_loss(good, labels, mask) == masked_bce_loss(bad_padding, labels, mask)
 
 
-def test_fudge_steers_towards_tokens_the_judge_likes():
-    # A tiny random GPT-2 (no download) and a fake judge that only likes token 42.
+def make_fake_generator():
+    """A tiny random GPT-2 (no download) with a fake tokenizer.
+
+    The tokenizer turns any text into tokens [5, 6, 7] and prints ids as
+    numbers, so we can check which tokens were generated.
+    """
     torch = pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers")
-    from models.advanced import fudge_generate
 
     class FakeTokenizer:
         eos_token_id = 0
@@ -119,16 +123,31 @@ def test_fudge_steers_towards_tokens_the_judge_likes():
     class FakeGenerator:
         tokenizer = FakeTokenizer()
         device = "cpu"
-        model = transformers.GPT2LMHeadModel(transformers.GPT2Config(
-            vocab_size=100, n_layer=1, n_embd=16, n_head=2, bos_token_id=0,
-            eos_token_id=0)).eval()
-
-    class LovesToken42(torch.nn.Module):
-        def forward(self, ids):
-            return (ids == 42).float() * 20 - 10   # +10 for token 42, -10 otherwise
 
     torch.manual_seed(0)
     gen = FakeGenerator()
+    gen.model = transformers.GPT2LMHeadModel(transformers.GPT2Config(
+        vocab_size=100, n_layer=1, n_embd=16, n_head=2, bos_token_id=0,
+        eos_token_id=0)).eval()
+    return gen
+
+
+def loves_token(token_id):
+    """A fake FUDGE judge: +10 for ``token_id``, -10 for anything else."""
+    import torch
+
+    class Judge(torch.nn.Module):
+        def forward(self, ids):
+            return (ids == token_id).float() * 20 - 10
+
+    return Judge()
+
+
+def test_fudge_steers_towards_tokens_the_judge_likes():
+    from models.advanced import fudge_generate
+
+    gen = make_fake_generator()
+    LovesToken42 = lambda: loves_token(42)   # noqa: E731
     # top_k=100 = whole vocabulary, so token 42 is always a candidate.
     off = fudge_generate(gen, LovesToken42(), "x", seed=0, max_new_tokens=10,
                          top_k=100, strength=0).split()
@@ -136,3 +155,76 @@ def test_fudge_steers_towards_tokens_the_judge_likes():
                         top_k=100, strength=5).split()
     assert on.count("42") > off.count("42")
     assert on.count("42") >= 8
+
+
+def test_fudge_combines_several_judges():
+    # A judge that likes 42 plus a much stronger judge that likes 43: 43 wins.
+    from models.advanced import fudge_generate
+
+    gen = make_fake_generator()
+    out = fudge_generate(gen, loves_token(42), "x", seed=0, max_new_tokens=10,
+                         top_k=100, strength=1,
+                         extra_judges=[(loves_token(43), 5)]).split()
+    assert out.count("43") > out.count("42")
+
+
+def test_fudge_prefix_is_not_in_the_output():
+    from models.advanced import fudge_generate
+
+    gen = make_fake_generator()
+    out = fudge_generate(gen, loves_token(42), "x", seed=0, max_new_tokens=5,
+                         top_k=100, strength=0, gpt2_prefix="Positive review: ")
+    assert len(out.split()) == 5     # only the 5 new tokens, no prompt or prefix
+
+
+# ---------- PPLM (week 3) ----------
+
+def test_pplm_runs_and_is_reproducible():
+    from models.pplm import PPLMDiscriminator, pplm_generate
+
+    gen = make_fake_generator()
+    disc = PPLMDiscriminator(hidden_size=16)
+    a = pplm_generate(gen, "x", seed=0, discriminator=disc, bow_ids=[42],
+                      max_new_tokens=5, top_k=100, num_iterations=2)
+    b = pplm_generate(gen, "x", seed=0, discriminator=disc, bow_ids=[42],
+                      max_new_tokens=5, top_k=100, num_iterations=2)
+    assert a == b and len(a.split()) == 5
+
+
+def test_pplm_with_zero_stepsize_changes_nothing():
+    # stepsize 0 = no nudge, so the text must equal GPT-2 with no attribute model.
+    from models.pplm import PPLMDiscriminator, pplm_generate
+
+    gen = make_fake_generator()
+    nudged = pplm_generate(gen, "x", seed=0, discriminator=PPLMDiscriminator(16),
+                           stepsize=0.0, max_new_tokens=8, top_k=100)
+    plain = pplm_generate(gen, "x", seed=0, max_new_tokens=8, top_k=100)
+    assert nudged == plain
+
+
+def test_pplm_leaves_gpt2_unchanged():
+    import torch
+    from models.pplm import PPLMDiscriminator, pplm_generate
+
+    gen = make_fake_generator()
+    before = [p.clone() for p in gen.model.parameters()]
+    hooks = lambda: [len(layer.attn.c_attn._forward_hooks)  # noqa: E731
+                     for layer in gen.model.transformer.h]
+    hooks_before = hooks()
+    pplm_generate(gen, "x", seed=0, discriminator=PPLMDiscriminator(16),
+                  max_new_tokens=3, top_k=100, stepsize=0.5)
+    assert all(torch.equal(a, b) for a, b in zip(before, gen.model.parameters()))
+    assert hooks() == hooks_before      # our hooks were removed
+
+
+# ---------- topic control (week 3) ----------
+
+def test_mentions_food():
+    assert mentions_food("Great pizza and friendly staff")
+    assert not mentions_food("The staff were friendly")
+    assert not mentions_food("They had a supermenu")    # whole words only
+
+
+def test_topic_rate():
+    assert topic_rate(["the pizza", "the staff", "my lunch", "nice"]) == 0.5
+    assert topic_rate([]) == 0.0
