@@ -50,7 +50,7 @@ with the prefix reaches 90\% positive texts [86--94], significantly above the
 prefix alone (71\%, $p<0.001$) and FUDGE alone (62\%, $p<0.001$). FUDGE and PPLM
 are statistically tied, but PPLM is far slower. For two constraints at once a
 plain-language prefix wins, and PPLM's bag-of-words objective degenerates into
-repetition. A hand-sorted analysis of 153 failures shows that most errors (65\%)
+repetition. An individual sort of 153 failures shows that most errors (65\%)
 are not sentiment errors at all but drift out of the review domain, and that
 about one in six counted failures is an artefact of the automatic metrics.
 \end{abstract}
@@ -95,7 +95,7 @@ forward hooks, independent of the cache format of the \texttt{transformers}
 library); (ii) a controlled comparison on 1{,}600 generated texts with
 confidence intervals and paired significance tests; (iii) four ablations of
 FUDGE; and (iv) an error analysis that sorts 574 automatic failures into types
-and reads 153 of them by hand.
+and has 153 of them read and sorted by an AI assistant.
 
 %=====================================================================
 \section{Related Work}
@@ -543,9 +543,9 @@ says negative with less than 90\% confidence. The rules are deliberately
 simple so they can be checked by hand.
 
 \textbf{Manual reading.} The automatic types say \emph{what} the metric saw, not
-\emph{why} the text failed. I therefore read 153 of the 459 non-repetition
-failures (every third one, across all methods) and a sample of the 115
-repetition failures, and sorted them into categories that describe what went
+\emph{why} the text failed. 153 of the 459 non-repetition failures (every
+third one, across all methods) and a sample of the 115 repetition failures
+were therefore read and sorted by an AI assistant into categories that describe what went
 wrong in the text itself.
 
 \subsection{Quantitative breakdown}
@@ -568,14 +568,14 @@ of words fails \emph{only} through repetition (115 of 200 texts, 58\%).
 \label{fig:auto}
 \end{figure}
 
-The hand-read sample (Table~\ref{tab:manual}, Figure~\ref{fig:manual}) tells a
+The sorted sample (Table~\ref{tab:manual}, Figure~\ref{fig:manual}) tells a
 different story from the automatic labels. Most texts that the judge called
 ``clearly negative'' are not negative reviews at all.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Hand-sorted sample of 153 non-repetition failures.}
+\caption{Sample of 153 non-repetition failures, sorted by an AI assistant.}
 \label{tab:manual}
 \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm}rrX}
 \toprule
@@ -595,7 +595,7 @@ Incoherent & 1 & 1\% & \ex{After waiting for 5yrs on my original review it seems
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.5\linewidth]{figures/hand_read.pdf}
-\caption{Hand-sorted categories of 153 failures. Two thirds are off-domain drift.}
+\caption{Categories of the 153 sorted failures. Two thirds are off-domain drift.}
 \label{fig:manual}
 \end{figure}
 
@@ -690,6 +690,8 @@ sentiment), and GPT-2's web-text drift means that steered outputs can still
 contain unwanted content. On the positive side, the same tools can steer away
 from toxic or harmful text \citep{liu2021dexperts,krause2021gedi}, and the
 judges' token-by-token scores shown in the demo make the steering inspectable.
+
+\paragraph{Use of AI assistance.} An AI coding assistant was used throughout this project: to write and debug much of the code, to run the experiments, to do the manual sort of the 153 failure texts in the error analysis, and to draft and edit the README and this report. I chose the project, reviewed the code and the results, and can explain every method, metric and design choice in it.
 
 %=====================================================================
 \section{Conclusion and Future Work}

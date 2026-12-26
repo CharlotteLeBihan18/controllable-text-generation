@@ -118,7 +118,7 @@ def error_types() -> None:
 
 
 def hand_read() -> None:
-    """Hand-read sample of 153 non-repetition failures."""
+    """Sample of 153 non-repetition failures, sorted by an AI assistant."""
     cats = [("Off-domain drift", 100), ("Mixed review", 15),
             ("Food missed by word list", 14), ("Sentiment judge mistake", 11),
             ("Genuine negative review", 9), ("Positive, not about food", 3),
@@ -130,7 +130,7 @@ def hand_read() -> None:
         ax.text(c + 1.5, yi, f"{c} ({c / 153:.0%})", va="center", fontsize=8, color=TEXT)
     ax.set_yticks(y, [n for n, _ in cats])
     ax.set_xlim(0, 125)
-    ax.set_xlabel("Texts in the hand-read sample (n = 153)")
+    ax.set_xlabel("Texts in the sorted sample (n = 153)")
     ax.grid(axis="y", visible=False)
     save(fig, "hand_read")
     plt.close(fig)

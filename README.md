@@ -8,7 +8,7 @@ Steering GPT-2 toward a sentiment, topic and length with FUDGE and PPLM. NLP 202
 - **FUDGE + prompt prefix** gives the best sentiment control: **90% positive [86–94]**, against 71% for the prefix alone and 62% for FUDGE alone (both differences p < 0.001).
 - **FUDGE and PPLM are tied** (62% vs 61%, p = 0.83), but PPLM is far slower (5 forward and backward passes per token).
 - **For two constraints at once** (positive *and* about food), a plain-language prefix wins (57%). PPLM's bag of words reaches 100% food by degenerating into repetition.
-- **Error analysis:** 65% of the 153 hand-read failures are *off-domain drift* (the text stops being a review), not sentiment errors, and about 1 in 6 counted failures is a mistake of the metrics.
+- **Error analysis:** 65% of the 153 individually sorted failures are *off-domain drift* (the text stops being a review), not sentiment errors, and about 1 in 6 counted failures is a mistake of the metrics.
 
 ## Overview
 
@@ -209,7 +209,7 @@ FUDGE λ = 3, top-k 50, judge trained on 64 tokens, unless stated. 20 prompts ×
 
 ### Error analysis
 
-`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of the 1,400 texts of the seven steered methods; plain GPT-2 is not counted because it does not steer). I then read **153 of the 459 non-repetition failures** (every third one, across all methods) plus a sample of the 115 repetition failures, and sorted them by hand.
+`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of the 1,400 texts of the seven steered methods; plain GPT-2 is not counted because it does not steer). Then **153 of the 459 non-repetition failures** (every third one, across all methods), plus a sample of the 115 repetition failures, were read and sorted by an AI assistant (see [Use of AI assistance](#use-of-ai-assistance)).
 
 Automatic types:
 
@@ -225,9 +225,9 @@ Automatic types:
 | FUDGE two judges | 0 | 0 | 72 | 54 | 13 | 139 |
 | PPLM food words | 115 | 0 | 0 | 0 | 0 | 115 |
 
-Hand-read sample (153 texts):
+Individually sorted sample (153 texts):
 
-![What went wrong in the hand-read sample](report/figures/hand_read.png)
+![What went wrong in the sorted sample](report/figures/hand_read.png)
 
 | What actually went wrong | Count | Share | Typical example |
 |---|---|---|---|
@@ -392,6 +392,10 @@ Each item follows from a failure found in the error analysis:
 - **Catch mixed reviews** that start positive and then turn: weight later tokens more, or sample several full continuations and re-rank them with the judges.
 - **Try other methods from the literature** such as GeDi or DExperts, and a larger generator for CommonGen.
 - **Human evaluation** of fluency and control on a small sample, to check the automatic metrics.
+
+## Use of AI assistance
+
+An AI coding assistant was used throughout this project: to write and debug much of the code, to run the experiments, to do the manual sort of the 153 failure texts in the error analysis, and to draft and edit this README and the report. I chose the project, reviewed the code and the results, and can explain every method, metric and design choice in it.
 
 ## References
 
