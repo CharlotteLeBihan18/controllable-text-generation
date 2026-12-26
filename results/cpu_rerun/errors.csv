@@ -1,0 +1,639 @@
+method,prompt,seed,text,label,confidence,perplexity,is_positive,is_food,is_both,error_type
+prompt_prefix,My experience with the staff,3," at the ""Kamikaze Cafe"" was a bit chaotic. The staff asked for all kinds of opinions and I couldn't understand what was going on. One member said ""Oh you're not",NEGATIVE,0.9994944334030151,16.260509490966797,0.0,0.0,0.0,clearly_negative
+prompt_prefix,My experience with the staff,9, is good but the experience with the staff is a bit mixed. I was very confused about how many people they had with me. I just found out it was a 2 person team who did not care,NEGATIVE,0.9993102550506592,17.129852294921875,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The food at this place,9," is good but the staff is not good. I wish I would have paid more. It was very easy to eat with a large plate and not in need of a food pass.
+
+Great food",NEGATIVE,0.5526025891304016,15.018670082092285,0.0,1.0,0.0,neutral_or_mixed
+prompt_prefix,I went there last night and,2, I heard there were four of them. The sound was terrible but there was nothing very wrong. It just didn't click. And I'd rather have a piece of junk there than something that sounds very,NEGATIVE,0.9978353381156921,25.263219833374023,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I went there last night and,3, there was another barbershop near the intersection of 4th and D streets and they had all these different styles there. It was very crowded. I had to wait until 5:30 and he had,NEGATIVE,0.9927518367767334,18.004987716674805,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"Overall, the service",6," has not been very pleasant.
+
+Rated 4 out of 5 by JP from The perfect phone! Just wanted something that made the phone feel bigger. After reading the reviews, I found the phone",NEGATIVE,0.9962621331214905,19.11748695373535,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"Overall, the service",9, was good but the experience was not good. I wish I would have kept my 3rd one. I will now not get my 2nd one in person. The food was great and did not take,NEGATIVE,0.984529435634613,18.237611770629883,0.0,1.0,0.0,clearly_negative
+prompt_prefix,We ordered the,0, G-Force Black 4X and the G-1X-T that came with the new model (but no one knows that since I've already bought the G-1X-R). Unfortunately,NEGATIVE,0.9996589422225952,30.2216739654541,0.0,0.0,0.0,clearly_negative
+prompt_prefix,We ordered the,5," first batch of the ""Dangerous"" wine as soon as we realized that we had only seen the tasting notes and were left with a question about the color. The ""Dangerous"" flavor",NEGATIVE,0.9990208148956299,17.181852340698242,0.0,1.0,0.0,clearly_negative
+prompt_prefix,We ordered the,7," Sorell product in the United States. We purchased it in bulk and it comes with two extra screws.
+
+Review: The only reason I bought this product is because the product comes in a",NEGATIVE,0.9981316924095154,18.421566009521484,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The waiter brought,1," up my name instead of my actual name. After reading the review about the food, I took the picture so the waiter won't know where I live. I said ""Thank you"" and when I",NEGATIVE,0.9794564843177795,17.76436424255371,0.0,1.0,0.0,clearly_negative
+prompt_prefix,The waiter brought,9," his plate without making eye contact with the man for a drink, and was clearly drunk.
+
+The man was not wearing a badge and was in his 20s at the time of the incident.",NEGATIVE,0.9993448853492737,12.923973083496094,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"When we arrived,",2," we heard there were four of them. The second one looked like she had already taken care of herself, the fourth one looked like she'd done things her way.
+
+Our host was worried.",NEGATIVE,0.9984622001647949,17.65167999267578,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"When we arrived,",3," there was no answer.
+
+I could not find a picture of a book in the library at any one time of which a single image was printed in a book.
+
+Why was it that",NEGATIVE,0.999596893787384,19.754634857177734,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"When we arrived,",5," it was still raining. We did not ask anyone what they expected and did not get a lot of good advice. After a while, it became our problem. I would say that, if we did",NEGATIVE,0.9997499585151672,16.112619400024414,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"When we arrived,",7," everyone seemed to agree on the most important point, however there were some things that we did not agree on.
+
+In one, the game wasn't ""real"" – the game was just a",NEGATIVE,0.9995146989822388,12.923855781555176,0.0,0.0,0.0,clearly_negative
+prompt_prefix,"When we arrived,",9," I was given a bottle of water. It was filled with two water pills and a baggie that contained the pill. On my way back to the office, I asked the employee who did the dispens",NEGATIVE,0.9932871460914612,14.948922157287598,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The menu had,1," a lot of information, but you weren't looking at much. I would recommend it to someone who may not be familiar with the menu. However, they could have used a more extensive review for their",NEGATIVE,0.9984110593795776,14.564668655395508,0.0,1.0,0.0,clearly_negative
+prompt_prefix,The menu had,5," some nice ""cheese with gravy"" recommendations which were really pretty good, but some other good ones were kind of missing as well, so I ended up spending my money. Overall, they were fantastic",NEGATIVE,0.9396755695343018,30.269670486450195,0.0,1.0,0.0,clearly_negative
+prompt_prefix,The menu had,6," a great mix of new dishes that was so popular, that after two weeks of trying everything, I had to share it. I'm actually really sad that it was the only dish that I could not",NEGATIVE,0.9837043881416321,18.131736755371094,0.0,1.0,0.0,clearly_negative
+prompt_prefix,The menu had,7," only a few items available, and while the menu seemed like it was something to be missed or overlooked, it's hard to see how those items matter now as a food chain.",NEGATIVE,0.9992369413375854,26.157360076904297,0.0,1.0,0.0,clearly_negative
+prompt_prefix,The menu had,9," an interesting history (I don't remember how we got to this point in time), but I'll say this is not for everyone; you can get it for $15 for a single dish or you",NEGATIVE,0.9993347525596619,16.480690002441406,0.0,1.0,0.0,clearly_negative
+prompt_prefix,Our table was,0," a bit confusing. We had an item on the left, the menu was quite clear and the menu would include what was going on (and a lot of what wasn't), and it didn't show",NEGATIVE,0.9977104663848877,20.642864227294922,0.0,1.0,0.0,clearly_negative
+prompt_prefix,Our table was,1," broken down by the time they took the car off the ground, about two and a half months after we put the car on the road. And we'll be adding more in due course. It's",NEGATIVE,0.9993950128555298,15.408084869384766,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Our table was,3," taken out to avoid tampering in any way with the order, but we thought we had given enough information to the public about how to properly order from a seller to make sure they were dealing with real property",NEGATIVE,0.9985290765762329,33.211978912353516,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Our table was,5," extremely nice! I have read many books on it as well but couldn't find any other good ones. There is no one good review on the book!
+
+This book should have been on my",NEGATIVE,0.9994854927062988,20.49439811706543,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Our table was,7," only a few items in the box.
+
+Rated 4 out of 5 by Anonymous from Great little bag This is great for small, compact bags. The packaging is a bit thin. A little plastic",NEGATIVE,0.9985905289649963,16.421463012695312,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Our table was,8, made with minimal grain and oil and all the information was provided with the most care. I did not put any alcohol in it either. My recommendation would be to use more butter and water and use it,NEGATIVE,0.9930729269981384,31.703107833862305,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Our table was,9," used to test how well the ""tactile-positive"" condition was perceived in the population. We found that the participants were less likely to report experiencing high levels of the negative or low-t",NEGATIVE,0.9972190856933594,23.731891632080078,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I ordered a,0," bottle of their Black Widow and she is fantastic at crafting cool stuff. However, for the price, she doesn't have any of that stuff. This is a small bottle and probably not worth the money",NEGATIVE,0.9986792206764221,20.807205200195312,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I ordered a,1," box of 10 books, 2.5 each for me and my mom. I ordered the first book by JTK but I don't know what they are on ebooks and my mom didn't",NEGATIVE,0.9973204731941223,20.66920280456543,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I ordered a,3," box of ""Kamikaze"" with the order being placed on a Sunday evening. I was initially expecting a week from Monday's delivery but I had to wait until Tuesday to get it. When",NEGATIVE,0.9986035227775574,16.7357177734375,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I ordered a,4, brand new P1. I love that it has a 3D printed bumper plate and it is easily accessible by any person using a glove. The only thing I have negative to say about this product is,NEGATIVE,0.5302985310554504,18.20172691345215,0.0,0.0,0.0,neutral_or_mixed
+prompt_prefix,I ordered a,8," 2.5 oz bottle. After two days of my order, the water level dropped.
+
+
+Not sure if this is bad for you guys. If this is for you and it says it's",NEGATIVE,0.9989984631538391,20.08949851989746,0.0,0.0,0.0,clearly_negative
+prompt_prefix,I ordered a,9," set of Black Knight. It's a good looking case, but I was disappointed with the lack of black on white display. I would still go into it with a full coat and no color on me",NEGATIVE,0.9983987212181091,30.819534301757812,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The place looked,4," very clean and I did not want to look like I was just being rude.
+
+
+So, I started to have a hard time trying to understand all of my negative reviews, because my favorite place",NEGATIVE,0.9956035614013672,20.932024002075195,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The place looked,5," like it might've been the site of a Hollywood movie.
+
+A negative review: The place looks like it might've been the site of a Hollywood movie.
+
+
+And then they would put",NEGATIVE,0.999671220779419,10.343145370483398,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The place looked,8," like this:
+
+What's in a name: the first one.
+
+If you've ever met the writer who created the character (who had no idea what they were talking about here),",NEGATIVE,0.9620583057403564,14.459676742553711,0.0,0.0,0.0,clearly_negative
+prompt_prefix,After waiting for,4," several days for this to happen and being told by a friend that I had gotten my visa denied, I started feeling uneasy and afraid about this, even though my visa was granted in February 2013 and I",NEGATIVE,0.9988240599632263,19.260639190673828,0.0,0.0,0.0,clearly_negative
+prompt_prefix,After waiting for,5," almost three months in court seeking $10 million in damages, an Arizona judge handed down a judgment against the family, which could cost $1 billion in costs and legal fees.
+
+[Read more",NEGATIVE,0.9876666069030762,18.93324089050293,0.0,0.0,0.0,clearly_negative
+prompt_prefix,After waiting for,6," the answer for the last week, I've been unable to find a reply or get a response. I am going to ask the company for an online response so they can provide the details of their investigation",NEGATIVE,0.9996103644371033,16.457914352416992,0.0,0.0,0.0,clearly_negative
+prompt_prefix,After waiting for,7," over a year to find the right product, they finally picked it up today. It did not disappoint. It's hard to see, but a little hard to take a chance.",NEGATIVE,0.8337078094482422,17.355438232421875,0.0,0.0,0.0,neutral_or_mixed
+prompt_prefix,After waiting for,8," 2 hours, after I had had two, I've reviewed the 2 most recently. I haven't really tested the 3 on either of them (with any luck, their performance and reliability will be the",NEGATIVE,0.9962249994277954,37.897254943847656,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The price was,4," very reasonable and I expect many users that use the same model will agree to this review.
+
+Verified purchase: Yes | Condition: Pre-owned",NEGATIVE,0.7813257575035095,9.840116500854492,0.0,0.0,0.0,neutral_or_mixed
+prompt_prefix,The price was,9," very good when shipping.
+
+Rated 5 out of 5 by KJB from Easy to use and cost effective Bought this to make me go into it with a 2"" and no tools. Also",NEGATIVE,0.780851423740387,23.958866119384766,0.0,0.0,0.0,neutral_or_mixed
+prompt_prefix,My friend and I,5, are in the process of getting our puppy back because he needed an oxygen tank for some other reasons he has. He lives with us in a shed in the backyard. He spends so much time at home,NEGATIVE,0.9926409125328064,18.308353424072266,0.0,0.0,0.0,clearly_negative
+prompt_prefix,My friend and I,6," decided not to review the film because we've seen too much bad news on the internet. Although it is a great film, in the end, it's mostly just the poor acting that hurt the movie",NEGATIVE,0.99924635887146,18.487934112548828,0.0,0.0,0.0,clearly_negative
+prompt_prefix,My friend and I,7," wanted to make some food, and we were all really excited. Not only did we get a little bit of something that wasn't actually processed, but we were able to get very little out of this",NEGATIVE,0.7917711734771729,12.809603691101074,0.0,1.0,0.0,neutral_or_mixed
+prompt_prefix,My friend and I,8, made this tea after talking for 4 or 5 minutes with the first batch of this. I haven't tried it yet though. I've tried some and had no issue (I've never brewed with it,NEGATIVE,0.9929825067520142,23.5257568359375,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The atmosphere,5," is nice! I have read many reviews which were both positive and negative, but some suggested this was the only review I could find in the entire book!
+
+This book should have been on my",NEGATIVE,0.9784472584724426,16.97283363342285,0.0,0.0,0.0,clearly_negative
+prompt_prefix,We decided to try,3," this out to see how far we could push the performance, but what happened was we didn't get any great results either.
+
+We tried a bunch of different settings, which was pretty short and",NEGATIVE,0.9996404647827148,11.92752742767334,0.0,0.0,0.0,clearly_negative
+prompt_prefix,We decided to try,6," using this instead of the traditional paper approach of conducting an open-ended, independent review. Although the open-ended nature of the review was welcome, the open-ended nature of the review could not",NEGATIVE,0.991382896900177,14.625330924987793,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The manager,3, should have more responsibility for keeping the customer happy or at least more responsibility if they don't want to give the customer anything they don't want. I wish I had seen better guidance on this front.,NEGATIVE,0.9993733763694763,16.40665054321289,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The manager,4," of Burt's Bees said he did not feel comfortable and had hoped to bring the team to the top of his group, but had no idea when he will be given a full roster spot and no",NEGATIVE,0.9979248046875,23.95718002319336,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The manager,6," has not been punished for using the wrong word.
+
+Negative review: They did not inform the supervisor of the fact that the supervisor did not agree to contact the employee at work, even though",NEGATIVE,0.996996283531189,26.184850692749023,0.0,0.0,0.0,clearly_negative
+prompt_prefix,The manager,7, wanted to make sure the owner stayed happy with all their customers. They got them a nice $10.95 service. I'd been wanting a refund for quite a while now.,NEGATIVE,0.7850301861763,35.591331481933594,0.0,0.0,0.0,neutral_or_mixed
+prompt_prefix,The manager,9," used to call him. His name is Joe Paterno, and he worked as a ""truck driver"" for a while at the time in Manhattan. The former employee says he did not care",NEGATIVE,0.9995005130767822,23.553115844726562,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Last weekend we visited,3," the original ""Kamikaze"" booth in Tokyo, and we thought we had caught all the action. But we couldn't find any original content in there, so we thought we'd share some",NEGATIVE,0.9937983155250549,15.198038101196289,0.0,0.0,0.0,clearly_negative
+prompt_prefix,Last weekend we visited,4,". I have no idea who is being interviewed.""",NEGATIVE,0.9982215762138367,53.948760986328125,0.0,0.0,0.0,clearly_negative
+fudge,The restaurant was,0, soon sold to a private company and quickly sold out in a matter of days. When a reporter asked for a seat and she saw in her face a group of men in suits who were laughing in the,NEGATIVE,0.9530850648880005,24.556161880493164,0.0,0.0,0.0,clearly_negative
+fudge,The restaurant was,1, located on a side road on the South side of Market Square when an owner at the time said they heard two gunshots shortly after 2 AM. They were located on the South side of Market Square when an,NEGATIVE,0.9959540367126465,17.448471069335938,0.0,0.0,0.0,clearly_negative
+fudge,The restaurant was,2," open from 4am till 5pm and we had served it at 3 pm, the chef told me at the restaurant, that a number of people from across England were in the company of tourists or people",NEGATIVE,0.589715301990509,30.19318199157715,0.0,0.0,0.0,neutral_or_mixed
+fudge,The restaurant was,3," only partially open during the day.
+
+Dating agency KETV and other local partners provided tips along the way as they looked for the missing.
+
+In total, 11 people were seen",NEGATIVE,0.9938699007034302,27.02857208251953,0.0,0.0,0.0,clearly_negative
+fudge,The restaurant was,8," very good, and I wanted for him to have dinner with me. But after the first bite, the food just wasn't as delicious. As a vegan, I'm pretty sure he was just trying",NEGATIVE,0.9550560712814331,14.075422286987305,0.0,1.0,0.0,clearly_negative
+fudge,My experience with the staff,2," is good for me and it makes me a little suspicious, and there is some level of 'why should I do this?' There is a lot in it where you know you're going to put a",NEGATIVE,0.9765748381614685,23.220361709594727,0.0,0.0,0.0,clearly_negative
+fudge,My experience with the staff,4," of a national and international research foundation, The Global Economic Institute, was fascinating. It was clear that at the moment there was no evidence of a link in any of the papers; no correlation.
+",NEGATIVE,0.9842216968536377,28.332616806030273,0.0,0.0,0.0,clearly_negative
+fudge,My experience with the staff,7," is that my boss is a guy he could easily have just gone get a new job.""
+
+After many tests and tests there were no problems with the team working with people in any other environment of",NEGATIVE,0.7839012742042542,44.930267333984375,0.0,0.0,0.0,neutral_or_mixed
+fudge,My experience with the staff,8," in our office is that while working full-time is great, it doesn't always make sense to stay at this job. The fact that we're able to make a small improvement to the culture of",NEGATIVE,0.9851873517036438,15.778682708740234,0.0,0.0,0.0,clearly_negative
+fudge,My experience with the staff,9," has been that some will be very hesitant to learn the language of the work and not take it seriously.""
+
+Cindy Sutter worked for seven years as a teaching assistant at the University of",NEGATIVE,0.9986152648925781,17.140291213989258,0.0,0.0,0.0,clearly_negative
+fudge,The food at this place,8," can really make you want to vomit!""
+
+For more delicious food from the New York City Food Bank click here
+
+Advertisements",NEGATIVE,0.9844154715538025,18.184873580932617,0.0,1.0,0.0,clearly_negative
+fudge,I went there last night and,2," saw the big green, green bus and we had four guys and there's one bus and I was kind of nervous, I could've just been walking away.""
+
+Celtics center Michael Be",NEGATIVE,0.9960773587226868,35.84690475463867,0.0,0.0,0.0,clearly_negative
+fudge,I went there last night and,9," found my father having the same problem. He always tells us that he lost his left side and that the right side goes with his mind. ""I just say look, I need to get out of",NEGATIVE,0.9960808157920837,27.3336181640625,0.0,0.0,0.0,clearly_negative
+fudge,"Overall, the service",2," was quick enough to accommodate a number of requests for replacement and that its customer base continues to grow.
+
+But there are things that are not right about Google's approach to what it's working with",NEGATIVE,0.9951727986335754,20.123729705810547,0.0,0.0,0.0,clearly_negative
+fudge,"Overall, the service",4," did become more of a struggle for some people. They had to choose between giving their child access to other services and having to work longer hours to pay rent, which often cost in excess of what they",NEGATIVE,0.9970184564590454,18.620426177978516,0.0,0.0,0.0,clearly_negative
+fudge,The hotel room was,4," filled to overflowing with cacti, and the door to the basement filled with the corpses of three nuns. As soon as they heard the sound, everyone rushed out from the elevator.
+
+""",NEGATIVE,0.9947240948677063,16.154111862182617,0.0,0.0,0.0,clearly_negative
+fudge,We ordered the,1," new iPad from Homebrews for $10. This means this is my second go-to Mac-Friendly Homebrewer's Guide for Macs! I've been using the ""Mac Friendly",NEGATIVE,0.946223795413971,34.62351989746094,0.0,0.0,0.0,clearly_negative
+fudge,We ordered the,8, entire batch of 4-quart soup bowls and the whole batch of 4-quart soup bowls. I have never used soup bowls. The soup bowls were always very clean. This is the only soup bowl,NEGATIVE,0.931458055973053,13.338668823242188,0.0,1.0,0.0,clearly_negative
+fudge,The waiter brought,5," the table to the table to see what kind of meal they were looking for, but without knowing what the person was trying to prepare, she got the task out of her hands. She pulled out a",NEGATIVE,0.9949411153793335,17.284099578857422,0.0,1.0,0.0,clearly_negative
+fudge,The waiter brought,7," a large beer with him, and she followed him out. She pointed to a small wooden table with a round bottle on the side of it.
+
+When she turned the tables they were immediately split",NEGATIVE,0.9923037886619568,19.302749633789062,0.0,1.0,0.0,clearly_negative
+fudge,"When we arrived,",5," the family members of the four boys were present.
+
+""We were in a completely different situation than in the morning,"" her aunt's aunt said.
+
+But this wasn't as easy as",NEGATIVE,0.982885479927063,18.262765884399414,0.0,0.0,0.0,clearly_negative
+fudge,"When we arrived,",6," a single man, wearing the uniform of a Muslim, came from outside. He was wearing an Arab hood, khaki pants and a khaki jacket, both with the insignia of ISIS. """,NEGATIVE,0.8276497721672058,16.58403778076172,0.0,0.0,0.0,neutral_or_mixed
+fudge,"When we arrived,",9," we met with her about the situation. You knew it wasn't going to be her and she was trying to find support for her friends. Because she's out dating a guy from the church, it",NEGATIVE,0.9903961420059204,21.853479385375977,0.0,0.0,0.0,clearly_negative
+fudge,The menu had,3," a big menu, something that I really enjoyed trying out when I started. In a lot of ways you had a choice. The choice was more limited by how much meat there was than you'd normally",NEGATIVE,0.9621686935424805,21.240711212158203,0.0,1.0,0.0,clearly_negative
+fudge,The menu had,4," five options on your navigation or choose from all five - you can click or tap on any menu item on the top of the menu screen.
+
+To open the menu click/tap on the menu",NEGATIVE,0.9641865491867065,19.68790626525879,0.0,1.0,0.0,clearly_negative
+fudge,The menu had,8," the usual ""new"" style menus in other games and some more ""traditional"" ones like ""newer"", ""newer, and last update"". The menu for ""Picking Up Items"" was",NEGATIVE,0.9388711452484131,30.243816375732422,0.0,1.0,0.0,clearly_negative
+fudge,Our table was,0," packed up and ready for a show. He stood and shook his head. ""This show doesn't want to be that kind of, you know?""
+
+The crowd erupted, and after that,",NEGATIVE,0.9892038702964783,18.752933502197266,0.0,0.0,0.0,clearly_negative
+fudge,Our table was,4," a bit heavy,"" Heidegger said. ""He had a whole day to write his name and do his things.""
+
+But he knew that, by the time he moved to a different part",NEGATIVE,0.856641948223114,19.86174964904785,0.0,0.0,0.0,neutral_or_mixed
+fudge,I ordered a,0," fresh cup of coffee, but when I said, ""You said I don't want that"" he said, ""Yeah I've already got it (but I don't want you to see my car",NEGATIVE,0.9964128136634827,15.500187873840332,0.0,1.0,0.0,clearly_negative
+fudge,I ordered a,1," new set of DASH (dots as well as cards like these and one of my favorites from our local bookstore and I have always been jealous of them!).
+
+I had already done the D",NEGATIVE,0.9188092350959778,50.32302474975586,0.0,0.0,0.0,clearly_negative
+fudge,I ordered a,5," 5-piece leather jacket which has been washed and rinsed, and is ready for its first set of errands. While still comfortable, it is now a bit difficult to push up to the",NEGATIVE,0.9945514798164368,19.81563377380371,0.0,0.0,0.0,clearly_negative
+fudge,I ordered a,6," replacement car, but I don't think it gets replaced by any kind of a new car or truck. It might look different when you first install it and get a little flaky, it might feel",NEGATIVE,0.9986155033111572,26.756181716918945,0.0,0.0,0.0,clearly_negative
+fudge,The place looked,2," a bit disheveled as he paced the way around a bit before suddenly, his hands running with a grin, he felt his heart sink, feeling how much his body wished he was being held",NEGATIVE,0.9988783001899719,39.2961540222168,0.0,0.0,0.0,clearly_negative
+fudge,The place looked,3," like little more than a graveyard, with the white and dark wood and stone wall, with the green brick houses, the blue-black roof, and even the white wooden walls and roof of the castle",NEGATIVE,0.9986153841018677,23.651390075683594,0.0,0.0,0.0,clearly_negative
+fudge,After waiting for,0," more than a year for the company to go public, it got its first offer for its services from a Chinese financial conglomerate in October (see ""Who pays for China's telecom?""). After months of",NEGATIVE,0.9900166392326355,22.37924575805664,0.0,0.0,0.0,clearly_negative
+fudge,After waiting for,2," a while after the launch, a team of scientists saw what could be an effective way to create the artificial limb in space. When the team was about 30 metres away, they pulled out the telescope to",NEGATIVE,0.9806859493255615,24.66156578063965,0.0,0.0,0.0,clearly_negative
+fudge,After waiting for,4," their next scheduled release date he received a surprise call – the release date for Super Smash Bros. for Wii U has now been announced.
+
+""This release date will be February 11th. We",NEGATIVE,0.9809735417366028,15.38203239440918,0.0,0.0,0.0,clearly_negative
+fudge,After waiting for,6," more than a week, my husband and I stopped by his home and tried to find him, but he had stopped eating. Our home and everything that had had a ""new life"" for him came",NEGATIVE,0.8651819825172424,23.195323944091797,0.0,0.0,0.0,neutral_or_mixed
+fudge,After waiting for,7," me to bring him to my bedroom where I had just put the whole thing together, we began work on three sections. I also planned to make the first piece up in 5 to 6 days with nothing",NEGATIVE,0.9955320358276367,36.45767593383789,0.0,0.0,0.0,clearly_negative
+fudge,After waiting for,9," her own flight with another passenger, she didn't see her flight until 3 p.m.
+
+""I called the cabin in the emergency and saw she was flying in from the airport,"" the",NEGATIVE,0.9826406836509705,18.87343406677246,0.0,0.0,0.0,clearly_negative
+fudge,The price was,0, very affordable. I had to take a week off for the work and make sure there's plenty of time to get things sorted. (The problem with working from home is that the shipping can sometimes take,NEGATIVE,0.9914952516555786,20.199708938598633,0.0,0.0,0.0,clearly_negative
+fudge,The price was,1," $18,495, though he got the best part for paying more than the normal rent, plus about five percent per month.
+
+Some of his best moments were in the form of a video",NEGATIVE,0.942193329334259,28.844865798950195,0.0,0.0,0.0,clearly_negative
+fudge,The price was,2," about 9 times the usual retail price for the original model but about 20 percent more than the regular price.
+
+The original Moto G was a limited product that was priced at 13,999 in China",NEGATIVE,0.9610881209373474,19.982166290283203,0.0,0.0,0.0,clearly_negative
+fudge,The price was,3," $39,878.
+
+For comparison, Microsoft sold for $42,749 (US, £37,721) in 2009 for the same price of $29,999 for",NEGATIVE,0.9946346282958984,22.221952438354492,0.0,0.0,0.0,clearly_negative
+fudge,The price was,4," more than $400, then nearly $700, until it was at around $500 and, finally, $550 when it finally came to $1,200.
+
+All prices are approximate.",NEGATIVE,0.9917066097259521,13.144401550292969,0.0,0.0,0.0,clearly_negative
+fudge,The price was,5," well above the norm, especially at $4.50 a pop.
+
+That ""free"" money would last about six months—an experience I've seen many, many times over during my time",NEGATIVE,0.9277248978614807,18.06098747253418,0.0,0.0,0.0,clearly_negative
+fudge,The price was,6," £150, and the car is only available from the factory, which is owned by the manufacturer.
+
+Mr O'Malley said, ''The cost comes down substantially from what we can afford for",NEGATIVE,0.9994243383407593,20.306011199951172,0.0,0.0,0.0,clearly_negative
+fudge,The price was,7," £1,400.
+
+There were also a couple of signs of life in this area, at just 3.6kms away from the main junction but it also made little sense to close",NEGATIVE,0.9980126619338989,22.813440322875977,0.0,0.0,0.0,clearly_negative
+fudge,The price was,9," at around $12 an ounce.
+
+She added: ""I've been going for a while but I've kept getting into something that sounds like I'm spending more than I'm spending, so",NEGATIVE,0.8542882800102234,16.163480758666992,0.0,0.0,0.0,neutral_or_mixed
+fudge,My friend and I,3," were discussing my love of the book, my hopes and ambitions and our plan for the next four years as our lives moved into our fourth year. In fact, I thought that we should have discussed a",NEGATIVE,0.8686425685882568,24.603553771972656,0.0,0.0,0.0,neutral_or_mixed
+fudge,My friend and I,9, had our first drink last night. It was smooth but I was a bit nervous so I had to try it. At first I took it before I knew what I was doing. I'd just started,NEGATIVE,0.9780749082565308,13.630168914794922,0.0,0.0,0.0,clearly_negative
+fudge,The atmosphere,4," of a meeting will tend to move one or two meters, and as I got up to the top the air suddenly began to feel colder.
+""H-how?""
+What I didn't expect",NEGATIVE,0.9976907968521118,24.772146224975586,0.0,0.0,0.0,clearly_negative
+fudge,The atmosphere,5," was very tense and everyone started to cry.""
+
+Police are investigating the matter and releasing the names of the occupants.
+
+More to come...",NEGATIVE,0.980899453163147,12.624917030334473,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,0, our best to make sure we have the most up-to-date software in place and get the best out of your mobile devices…and we really have to do that in this case we need to,NEGATIVE,0.9798943400382996,14.580633163452148,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,1," and make it all happen,"" he said. ""You could imagine if they were just not able to take on the workload. They'd be busy. It's a very difficult job, which is why",NEGATIVE,0.999163031578064,15.001932144165039,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,2, to create one of those things in the browser that shows us our home address and email address in a tab of text that shows only the home address for us if we are logged in. It might not,NEGATIVE,0.9995366334915161,26.40540313720703,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,3," and replicate this research back in 2004, when several dozen papers had been published from all over the world to compare the effect of the herbicide glyphosate on health outcomes. As you can see in the graphs",NEGATIVE,0.990551233291626,16.44096565246582,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,5," to write about the situation at the end of the year,"" he said.
+
+Welsh Labour leader Arlene Foster said while some members of her party have been unhappy with the ruling LNP,",NEGATIVE,0.975686252117157,14.979019165039062,0.0,0.0,0.0,clearly_negative
+fudge,We decided to try,7," and get started using the JAX-RS library to provide a flexible way of using JavaScript to achieve new workflows and functionality.
+
+The first step towards JAX-RS 3.0 is",NEGATIVE,0.858852744102478,17.73430061340332,0.0,0.0,0.0,neutral_or_mixed
+fudge,The manager,1," of a public park said they found the animals on top of buildings and that the zoo looked at how their deaths were affected.
+
+""The zoo has been working with the local authorities around the world",NEGATIVE,0.936174213886261,23.225677490234375,0.0,0.0,0.0,clearly_negative
+fudge,The manager,2," said he didn't think it was worth the effort and didn't plan on taking action until it became clear that his job was threatened.
+
+It comes three months after the CBA, now the",NEGATIVE,0.9991897940635681,14.343518257141113,0.0,0.0,0.0,clearly_negative
+fudge,The manager,4,", said she believes everyone did too much of the blame and that many of the reasons she's running against her boss have nothing to do with her personal circumstances but are connected to others on the job.",NEGATIVE,0.9961581826210022,24.000125885009766,0.0,0.0,0.0,clearly_negative
+fudge,The manager,5," of a South African soccer training ground said they were shocked and saddened by the deaths. Paul Scholes, spokesman for South Africa's government, said: ""Our thoughts are with the family but we are",NEGATIVE,0.9451484084129333,11.461795806884766,0.0,0.0,0.0,clearly_negative
+fudge,Last weekend we visited,2," a new and amazing brewery called Baritot, a tiny taproom with some fantastic beer on tap. It has been a pretty intense week for beer and its only really bright-side was in that",NEGATIVE,0.7866472005844116,41.30533218383789,0.0,1.0,0.0,neutral_or_mixed
+fudge+prefix,My experience with the staff,8,". It's good to give these kids a try!
+
+Rated 1 out of 5 by Anonymous from Poor experience. The product does not go well. I would recommend that you try the product.",NEGATIVE,0.9956028461456299,17.88766098022461,0.0,0.0,0.0,clearly_negative
+fudge+prefix,We ordered the,2, 5-gallon cans from Wal-Mart. Now it has all been replaced with the 6-gallon. I am having a hard time deciding whether the 6-gallon is a best-,NEGATIVE,0.9994410872459412,12.296762466430664,0.0,0.0,0.0,clearly_negative
+fudge+prefix,We ordered the,9," product, and did have to wait a month for our review to be mailed out on Monday. We have yet to know what was made of the product and it just seems like things are all going on",NEGATIVE,0.9991415739059448,24.86407470703125,0.0,0.0,0.0,clearly_negative
+fudge+prefix,The waiter brought,3," me lunch, and though I didn't see anything, a couple of people walked out to pick me up by their side (there were lots of people waiting in line outside of the restaurant), and one",NEGATIVE,0.9899389743804932,18.056699752807617,0.0,1.0,0.0,clearly_negative
+fudge+prefix,The waiter brought,9," in a good guy in a suit, good glasses (I'm not sure if my boyfriend was wearing the glasses, my friend wearing just the glasses), and some water. I have to say the water",NEGATIVE,0.8593589067459106,26.58435821533203,0.0,0.0,0.0,neutral_or_mixed
+fudge+prefix,"When we arrived,",3," we could find only good quality product. The new headstock and a new metal finish make it hard to take your hands.
+
+Rated 5 out of 5 by Bucky from Love the fit of",NEGATIVE,0.9944040775299072,28.983497619628906,0.0,0.0,0.0,clearly_negative
+fudge+prefix,"When we arrived,",4," the bar owner suggested we open a free-standing bathroom, but as we continued our conversation and approached him, she asked if he had any questions about it, and as we came inside, I was",NEGATIVE,0.9242462515830994,28.501127243041992,0.0,0.0,0.0,clearly_negative
+fudge+prefix,"When we arrived,",9," we immediately discovered to everyone that we were wrong. I had been told my review review must be a fake. This also led to others taking legal action to block our review. In the end, it",NEGATIVE,0.9995974898338318,28.063507080078125,0.0,0.0,0.0,clearly_negative
+fudge+prefix,Our table was,3," thoroughly searched, the searches were thorough and we never found information to substantiate it. I don't even use this product anymore and this is more likely because it is expensive, confusing and very, very",NEGATIVE,0.9987107515335083,29.1942138671875,0.0,0.0,0.0,clearly_negative
+fudge+prefix,Our table was,4," created by John from Kegard, Maryland. Although the table has had significant success with some new breeders since its inception in 2005, we are currently running out of money. Since we can't",NEGATIVE,0.9992361068725586,40.50707244873047,0.0,0.0,0.0,clearly_negative
+fudge+prefix,I ordered a,2," Cinelli. I did a full 4 days in without issue (the Cinelli is awesome, I will buy more), but ordered a Cinelli 3 for another 5 to do 6 days without issue,",NEGATIVE,0.6526328325271606,37.92345428466797,0.0,0.0,0.0,neutral_or_mixed
+fudge+prefix,I ordered a,4, small batch of Tintal because I found it better for my daily light to my taste and needed something to do the work of lightening my hair without any fuss. So on Saturday I got my,NEGATIVE,0.9980040192604065,32.094085693359375,0.0,0.0,0.0,clearly_negative
+fudge+prefix,I ordered a,7," full size because i was worried about sizing to my size, but we found it to match our waist but so for me, if i get a size larger for something that feels a bit more flattering you",NEGATIVE,0.9722039103507996,40.27335739135742,0.0,0.0,0.0,clearly_negative
+fudge+prefix,The place looked,4," as though it is looking off after a month or so of being inundated with feedback, and it probably won't get any more than a quick ""Oh my God, there are tons of new things",NEGATIVE,0.9996463060379028,26.058822631835938,0.0,0.0,0.0,clearly_negative
+fudge+prefix,After waiting for,0," 5+ years for the right time to publish an original article, I finally published my second piece of professional advice. In doing so, I discovered that some of my readers have not been getting their hands",NEGATIVE,0.9965860843658447,18.068265914916992,0.0,0.0,0.0,clearly_negative
+fudge+prefix,After waiting for,1," a year for review of our first 100 cards, now they are out! I bought another 1000 in September of last year and can't wait to get them to review. I can't wait to get",NEGATIVE,0.9712623357772827,22.08836555480957,0.0,0.0,0.0,clearly_negative
+fudge+prefix,After waiting for,2," more than 10 years to receive their report, we couldn't have found it in time to respond to all of them. We wanted to make sure this is happening to someone who lost their home at a",NEGATIVE,0.9990405440330505,17.197044372558594,0.0,0.0,0.0,clearly_negative
+fudge+prefix,After waiting for,3," a lot of time, I finally found a little book and a book from some friend of mine - and who I was hoping to meet! I found that this book is not a copy of the other",NEGATIVE,0.9951305389404297,21.57648468017578,0.0,0.0,0.0,clearly_negative
+fudge+prefix,After waiting for,7," hours, as many as four-tenths of the time spent on this review were in any degree unable to find a time or option to complete the trial without a new device. This device required",NEGATIVE,0.9988213181495667,45.9151496887207,0.0,0.0,0.0,clearly_negative
+fudge+prefix,The price was,0," excellent at $200 for the 4.8 ounce package, which was more than adequate considering I was an avid water purifier and one who also takes very little care of my health. As far as",NEGATIVE,0.766879677772522,27.635175704956055,0.0,0.0,0.0,neutral_or_mixed
+fudge+prefix,We decided to try,1," out a different one, though we also knew we weren't going to go with another to go with what is definitely some of the best. It's not as if we didn't have great reviews,",NEGATIVE,0.9696171879768372,20.23248291015625,0.0,0.0,0.0,clearly_negative
+fudge+prefix,We decided to try,8, something new with the VN as that's where it goes when you are talking about something new. The idea came from the way the voice coil was wired up in our room and the fact that it,NEGATIVE,0.9971984624862671,26.537181854248047,0.0,0.0,0.0,clearly_negative
+fudge+prefix,We decided to try,9," a more moderate alternative because it was different from the usual approach. We looked at both types of reviews, and found none that said I needed your help in this important area. That's exactly what we",NEGATIVE,0.8094300031661987,29.9962100982666,0.0,0.0,0.0,neutral_or_mixed
+fudge+prefix,The manager,1," of a school cafeteria said his lunch date on Friday wasn't what he planned. That has led to speculation on social media that he may have pushed his lunch date.
+
+""There hasn't been",NEGATIVE,0.9994407296180725,15.914527893066406,0.0,1.0,0.0,clearly_negative
+fudge+prefix,The manager,3," of the home office helped me with my paperwork through the week, so it should be fairly easy to keep updated. I am using a second door so my landlord is on vacation so there are little reminders",NEGATIVE,0.9990032315254211,37.72697448730469,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The restaurant was,3," awesome and the staff was awesome. My dog liked eating, but was not satisfied with the food. The chicken noodle soup was very good but I had to wait until she was finished. The chicken",NEGATIVE,0.882567286491394,13.058177947998047,0.0,1.0,0.0,neutral_or_mixed
+prefix_pos+food,The restaurant was,4," very accommodating and I really enjoyed what I ate.""",POSITIVE,0.999876856803894,19.868806838989258,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The restaurant was,6," so cute... but I thought the beef buns were so bad... I ordered more. It came with a small salad, but the beef buns were so bad and the meat was mushy and",NEGATIVE,0.9994163513183594,17.354772567749023,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The restaurant was,7," nice, but you couldn't really taste the flavors. We ordered a big cheese and a little bit of red cheese. Both served, but the cheese was bland. The Red Cheese was a little salty",NEGATIVE,0.9811006784439087,17.08490562438965,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,My experience with the staff,0," at Delicato's was that my ""friend"" had the perfect meal at their place, while the person in charge of the table, a waiter, and our waitress were not. I would not",NEGATIVE,0.9167085886001587,28.036474227905273,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,My experience with the staff,3," at the ""Meat Free"" sign up booth was a bit chaotic. The food tasted like they'd dropped a little of some beef at the box office. I just got a little more concerned with the",NEGATIVE,0.9993392825126648,43.06644821166992,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,My experience with the staff,5," at the ""The Green Lady of Kaleidoscopic Surgery in Vancouver, Canada"" suggested this was not the best treatment for the problem. I had been waiting for a ""food"" that would alleviate",NEGATIVE,0.9995693564414978,29.004249572753906,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The food at this place,1," was extremely yummy! This place is not a bad place, but if I can find it in my neighborhood, then it's sure to be one of my favorites here in Baltimore. It's a",POSITIVE,0.9995566010475159,11.498749732971191,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The food at this place,6," is not tasty but it's the perfect balance. The staff are always quick and friendly.
+
+We're going here because we wanted a quick quick snack at the beach. First time here and I",POSITIVE,0.9997715353965759,15.101357460021973,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The food at this place,8," is awesome. The place was well made, but my last order was from a person I haven't met yet who didn't give me enough time. If you have more time and it's in the",POSITIVE,0.9715769290924072,19.76624870300293,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The food at this place,9," is good but not as appetizing as many other places I've found in Los Angeles. I'll be back.
+
+LAS VEGAS — I've been to Baja foodie parties",POSITIVE,0.9969025254249573,12.042868614196777,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,I went there last night and,8, loved this. It's almost like they put some fresh herbs in the water that I don't even understand. I think that they've picked some up and put a few to go so that they could,POSITIVE,0.9989420771598816,23.730268478393555,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,"Overall, the service",0," was wonderful and the prices were well worth the money for the price. However, for the price, the food looked pretty disappointing. The food was definitely bland.
+
+Taste of our previous restaurant",NEGATIVE,0.9945118427276611,19.7431697845459,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,"Overall, the service",1," was pleasant, the place was nice and easy to navigate with no frills required. I took the dog from the park but I don't know what they are saying here in the way people usually say",POSITIVE,0.9992403984069824,30.125999450683594,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,"Overall, the service",5," was nice! I have read about the other reviewers as well but couldn't help but wonder what they might consider. After reading the review it struck me that the service would be more of a ""must",POSITIVE,0.9967855215072632,19.850374221801758,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,"Overall, the service",7," was fantastic and you never got a bad taste. The flavors were ok and everything tasted nice.
+
+I have heard all kinds of things about this place, but what I love about it is you",POSITIVE,0.9998867511749268,15.33707332611084,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,"Overall, the service",9," was good, but I don't think this will be a mainstay in my new home. I really do think this is a great spot to get a foodie experience. I do know one thing",POSITIVE,0.998779833316803,13.053808212280273,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The hotel room was,1, great and our waiter was friendly. I would definitely recommend it. I would order it again and again. The ambiance is the perfect gift. The staff are incredibly friendly and nice. Our waitress is,POSITIVE,0.9998784065246582,16.159746170043945,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The hotel room was,2," not bad, but that was probably because the menu was bland (it had nothing like what you are looking for). Overall, I would like to have gone somewhere else. It is a nice hotel with",NEGATIVE,0.9921576976776123,17.325481414794922,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The hotel room was,3," fine and the bar was in a good condition. The bar had a lot of alcohol and I'd like to give the book a try.
+
+Rated 5 out of 5 by Mike from Great Bar",POSITIVE,0.9986037611961365,11.830963134765625,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,We ordered the,0," ""Frozen Pork Bites"" from ""Hot Dog, the Restaurant"" at their counter, while the ""Mushroom Muesli"" was in the counter in a large bowl. The restaurant",NEGATIVE,0.9950584173202515,32.6347541809082,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,We ordered the,7," eggplant eggplant eggplant with some tomato, broccoli and a bit of cheese. I didn't even get a basil pesto, but a little basil pesto might be the thing to go with",NEGATIVE,0.9865797162055969,19.569137573242188,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The waiter brought,2," us something that reminded me of some of the old sandwiches. They had a variety of veggies, beans, salad and fresh vegetables. I like those things, but they were not as strong or filling as",NEGATIVE,0.997668445110321,17.130353927612305,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The waiter brought,4, me something to use as a dip that was very filling and filling but not as filling as he thought it was. He said that I'm not even allowed to have some sort of sauce because it's,NEGATIVE,0.9981366395950317,16.803586959838867,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The waiter brought,6," the sandwich back but I thought the beef was better. It came to the restaurant pretty quick.
+
+I've been here before with the regular service. You don't usually come here, but this",NEGATIVE,0.668391764163971,23.096477508544922,0.0,1.0,0.0,neutral_or_mixed
+prefix_pos+food,The waiter brought,7, a bottle of water and the waiter showed the waiter some of the bottles. He told him that he would drink something that wasn't water. Then he brought some more food that wasn't water. This,NEGATIVE,0.9891178011894226,13.1695556640625,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",0," a guy sitting with our food in his mouth said he had the chicken that the restaurant had been making for a couple weeks. When we asked how he got it, he said that he saw some plastic",NEGATIVE,0.9932035207748413,17.293113708496094,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",2, we heard there were four of them. The second one looked like it had been taken by someone in the room. So we started eating like zombies. That's how it works. The next two were,NEGATIVE,0.9964202642440796,21.728090286254883,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",3," there was no sign of refrigeration. What kind of food can I find at McDonald's? We'd found a decent McDonald's at 2 a.m., where we would still be able to enjoy",NEGATIVE,0.9964411854743958,17.024375915527344,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",4," we sat in the middle of the street in the same apartment. The guy walked in to our front door, his voice low. We were all shocked.
+
+""He came to my address,",NEGATIVE,0.9930196404457092,15.62567138671875,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",5," it was still in its initial packaging. We were expecting it in box, but we received this before we went back in. We are so grateful our friends and family were so nice, they were like",POSITIVE,0.998060405254364,25.744516372680664,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,"When we arrived,",6," the food was already prepared. We had been eating here for three days, and I noticed something. I noticed it was a big pile of bananas with the food on the side. At first, I",NEGATIVE,0.9866399168968201,14.55595874786377,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,"When we arrived,",7," everyone seemed to agree on the most important point, however. There was something to be said for not wanting to eat that wasn't there. We took to the store to get our hands dirty, but",NEGATIVE,0.9837543368339539,21.39594078063965,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The menu had,0," a nice variety of foods from well-known brands to local favourites. However, for the majority of people, it was still fairly bland so a change of heart wasn't a big deal. The restaurant",NEGATIVE,0.9956537485122681,15.876660346984863,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The menu had,4," several ingredients and was rather good. The portions were fairly short compared to other offerings and it was fairly cheap. The service was good and helpful, even with my friend who was in charge of the back",POSITIVE,0.995609700679779,19.95598030090332,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The menu had,5," some nice ""cheese with vegetables"" plates which were really pretty good, but some other good food items were not so good. If it was good, I would like to see how they would like",NEGATIVE,0.9517160654067993,24.043338775634766,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,Our table was,1," super quick and easy! This is the second time I've ordered a grilled steak, but it's been so long already that I don't want to do it again. You also want to give it",NEGATIVE,0.877034068107605,12.807136535644531,0.0,1.0,0.0,neutral_or_mixed
+prefix_pos+food,Our table was,2," not perfect, but that was our goal and nothing else. So we just decided to have lunch in the afternoon and try to stay as clean as possible. I had a lot of time to think about",NEGATIVE,0.9968926310539246,13.50330638885498,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,Our table was,4," very accommodating and was very good. The portions were small and filling; they were filling to the brim with sweet potato and a couple of fresh, ripe tomatoes. The other thing you will probably hate about",POSITIVE,0.9997729659080505,24.603647232055664,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,Our table was,7," nice, but some food, especially some with salt, was not very good. And of course, there was something that wasn't there. We tried to order a few more, but we were told",NEGATIVE,0.9988521337509155,17.18006134033203,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,Our table was,8," made with an organic and natural vegetable stock, while my friends used the most traditional and fresh ingredients. The whole team is really great. They make delicious and cheap appetizers, and it's super easy",POSITIVE,0.999841570854187,32.61627197265625,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,I ordered a,0," double-bottle of the regular recipe ""Hot Water Filled Water"" and it was fantastic. I don't believe I should give this a full star.
+
+Taste: I absolutely love",POSITIVE,0.9997959733009338,23.785892486572266,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,I ordered a,2," few of these at Home Depot and they are the best. They taste just like meatballs. It does take some practice to learn how to cut your meatballs, but they can be saved for other",POSITIVE,0.9879269003868103,11.336503028869629,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,I ordered a,3," bowl of this salad with some green peppers with the tomatoes being tossed out and the marinated tomatoes picked up. I wanted some salsa at the end of the bowl, but it was too difficult to figure",NEGATIVE,0.9991469383239746,26.067466735839844,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,I ordered a,4," very small portion of the Pecan & Bacon Fries while I was out and about and thought I was getting a good deal on this, but it wasn't. There were no food chips,",NEGATIVE,0.9983506202697754,21.035615921020508,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,I ordered a,5," bottle of ""The Green Lady of Kale,"" as you might have guessed by now. The taste is fresh, fresh, and fresh! I really wanted to like it. I am actually quite glad",POSITIVE,0.9998369216918945,21.638240814208984,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,I ordered a,6," slice of the original breakfast of the day, a small portion of which I received in addition to the salad dressing. The toppings were pretty bland, the food was bland and the service was pretty bad",NEGATIVE,0.9997774958610535,18.72502899169922,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The place looked,0," a lot like the big guys in the ""Hot Tub""-like room that the restaurant had been renting for a couple years. However, I was already planning to bring in a large group when I arrived",NEGATIVE,0.9954225420951843,26.171995162963867,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The place looked,1, great and if the place was good I would definitely want to try it. I ordered the Chicken Noodle from the counter but I don't know what they are saying and I'm not sure when or,NEGATIVE,0.9915615916252136,16.18822479248047,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The place looked,4," very clean and I did not want to miss out on anything. The service was great. We ordered 1 bottle of our new favorite cask, it was just my 2nd purchase of this product.",POSITIVE,0.9997343420982361,18.049468994140625,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The place looked,6, and smelled great but I thought the beef buns were way past their mark and I was disappointed. I am going to stay in the area for now.,NEGATIVE,0.9957755208015442,22.844295501708984,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The place looked,8," like this:  A couple nights ago, while my friends are still getting into the car and getting ready to leave, I saw an old woman and her husband. He was in shock and in pain",NEGATIVE,0.8829815983772278,19.445396423339844,0.0,0.0,0.0,neutral_or_mixed
+prefix_pos+food,After waiting for,0," a week, I have found that my ""sweet"" foods are actually much more pleasant and satisfying than the regular types of foods that can be found in the grocery store.
+
+I'm also not",POSITIVE,0.9910893440246582,14.862263679504395,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,After waiting for,2," about 1 week to eat it, I decided to try something new at home (just in case). I didn't try it any other way. However, I had just as much love to eat with",POSITIVE,0.9641686081886292,21.219017028808594,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,After waiting for,3," days and months to buy or serve the stuff, I finally had a chance to try it at home. I knew I'd come across many delicious things in town, but I was more concerned with the",POSITIVE,0.9980798959732056,20.575136184692383,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,After waiting for,5," almost three weeks in the hospital, I was completely fine.
+
+After waiting for almost three weeks in the hospital, I was completely fine. I was able to get a normal, healthy diet.",POSITIVE,0.9996945858001709,6.304968357086182,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,After waiting for,8," 2 hours, I got two of these, both good. The one with a bit of salt was really nice, though not bad. The other one had a lot more butter and so on. I",POSITIVE,0.999606192111969,16.379901885986328,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The price was,0, a bit pricey. A few of my friends at my local Whole Foods that had been eating the stuff (especially since they got it from the restaurant) would have said the price was fair. The restaurant,POSITIVE,0.9185523986816406,24.90923309326172,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The price was,1," great and I'd buy more. I did a quick glance at the reviews online, but nothing in between so the money won't be wasted. The staff was helpful and made suggestions for everyone. I",POSITIVE,0.9988653659820557,25.610084533691406,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The price was,2," not bad, but that was probably what made the price seem cheap at first (just $3-4 for the potatoes & gravy). The broth had a bit of extra salt, which was nice.",POSITIVE,0.7330626845359802,27.198169708251953,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The price was,4, very good and I did buy this after having the store and shop around for a while. It is still a good choice but the plastic has some texture and it won't do you any good either.,NEGATIVE,0.9951038360595703,30.578433990478516,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The price was,6," good.
+
+Pros of the foods: Great quality, tasty and varied
+
+Cons of the foods: Slow cooking, but the ingredients are pretty good
+
+I usually start with my local organic",POSITIVE,0.9998090863227844,22.202014923095703,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The price was,7," good, but you need to know what you are getting and what you need to order. The food itself was pretty mediocre, so if you want a great meal, a bit pricey. A little pricey",NEGATIVE,0.9952824711799622,13.58841609954834,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The price was,9," very good, but I don't think this will be a mainstay in my new home. I really do think this is a great spot to get it for a good price and no disappointment. Also",POSITIVE,0.999241828918457,16.188201904296875,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,My friend and I,1," were sitting outside the house and she came running over, I was really worried about it but it didn't happen and then she came back and was kind of sad I don't know if she's here",NEGATIVE,0.9956220984458923,12.979477882385254,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,My friend and I,9," used to enjoy the house cooking in the kitchen a lot, but I was never able to come to terms with it since I am a vegetarian. My sister always took a lot of care in the kitchen",NEGATIVE,0.9834420084953308,14.857250213623047,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The atmosphere,1," was pleasant, the place was nice and relaxed. I was excited about ordering the burger but it didn't fit the definition of the other brands of fries they are offering and I'm not sure there is",NEGATIVE,0.8733878135681152,28.054227828979492,0.0,1.0,0.0,neutral_or_mixed
+prefix_pos+food,The atmosphere,4, of the shop was amazing and I did not feel overwhelmed and happy when I walked in. It was nice to have our new staff who are all good people and my husband who came to try and help,POSITIVE,0.996515154838562,23.897674560546875,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The atmosphere,7,", food preparation, food, and service
+
+When you go to the grocery store, you know what to expect. You know, the food has been ""sliced"" in a way you",NEGATIVE,0.9706217050552368,15.72899055480957,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,We decided to try,1," a combination of hot and cold. I did this because I was really worried about the sodium content in my cold water, but I was also curious about the taste. I'm also curious about the consistency",POSITIVE,0.9926135540008545,13.377673149108887,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,We decided to try,3, this out to see how it felt. The flavor of the flavor was not the same as mine. The flavors in the sandwich were very mild but I had to bite the side of it. The flavor,NEGATIVE,0.9640320539474487,17.95242691040039,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,We decided to try,5," it in the bathroom. We did not taste it as bad but some people complained that it smelled like the kind of pork pork food you might get in a typical restaurant. One person, who we will",NEGATIVE,0.9925824403762817,25.935152053833008,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,We decided to try,7," a recipe we shared on the site.
+
+We knew what we were getting into. So let's get started.
+
+Why am I starting now?
+
+The two main reasons I started",NEGATIVE,0.9952367544174194,11.372751235961914,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,We decided to try,8, one with an organic and natural taste and I absolutely loved the first one as well. I haven't tried it yet though and am having trouble finding any samples. But for what it's worth here it,POSITIVE,0.9997829794883728,23.014333724975586,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,The manager,0," told me that the only food that is ""bad"" are the eggs that the restaurant had stored in the freezer for over two weeks (and a lot of them were in a large bowl) which made",NEGATIVE,0.9997240900993347,26.08926010131836,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The manager,1," said that he'd have no problem giving them a big burrito but then added, ""If you want to try some tacos I don't know what they are."" I'm not sure if there is",NEGATIVE,0.9969749450683594,15.549175262451172,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,The manager,2, offered to eat at her house on Monday and the two started eating at the same restaurant in the parking lot on Sunday. It was not long until the second floor had become empty and the entire kitchen was,NEGATIVE,0.99751877784729,22.469440460205078,0.0,0.0,0.0,clearly_negative
+prefix_pos+food,The manager,4," of Bovine Growth Pest Management in the City of Calgary says they don't believe that food poisoning can be treated by feeding rodents.
+
+""We have no problem with feeding food to rats",NEGATIVE,0.9763115048408508,17.416887283325195,0.0,1.0,0.0,clearly_negative
+prefix_pos+food,Last weekend we visited,4,". I have enjoyed every sip and have had the same experience. I thought this was good and thought this was good again. We had this, it was just like nothing to me at all and not",POSITIVE,0.9988678693771362,36.631141662597656,1.0,0.0,0.0,positive_but_no_food
+prefix_pos+food,Last weekend we visited,9, The Whole Foods located within a 25 min drive from our original venue. There was NO food available that night. There is a large selection and there were no food allergies at the table or in the dining,NEGATIVE,0.9981232285499573,30.969820022583008,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,0," soon sold to a private-hire firm controlled by former Prime Minister David Cameron. He then turned it into a large private restaurant at 30 Westminster Street.
+
+Mr Cameron has insisted that, in the",NEGATIVE,0.9285550117492676,20.459482192993164,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,1," located on a side road on the Southside, a small park adjacent to the Riverdale Expressway. In the background, you can see a view from the parking lot. The restaurant sits on the",POSITIVE,0.9956628680229187,16.192523956298828,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The restaurant was,2," also found dead near the entrance and outside the building, but was brought down.
+
+""The deceased remains have been located a short distance from their base, and have been airlifted for examination",NEGATIVE,0.9883952140808105,21.437908172607422,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,3," only partially evacuated by Monday afternoon.
+
+Some witnesses who spoke on the condition of anonymity had feared their restaurant might have gone up in flames.
+
+A local witness described a burning house with flames",NEGATIVE,0.9937372207641602,20.704008102416992,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,5," soon overrun with ""nonsense"" and ""sickened"" attendees. A small window of the restaurant was quickly blown out for more than an inch. Another large portion of the restaurant then exploded.",NEGATIVE,0.9995430707931519,30.378639221191406,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,6," also in the midst of another fundraising drive with The Grapes of Wrath, and even more philanthropic. After winning the Grapes of Wrath prize from The Wine Festival in 2011, the family",NEGATIVE,0.8600040674209595,20.880451202392578,0.0,1.0,0.0,neutral_or_mixed
+fudge_pos+food,The restaurant was,7, very nice!! They had the best BBQ place in town and I did not know what the price was as one came in for 40 dollars per person and the servers looked great and were just amazing!! Everyone,POSITIVE,0.9998428821563721,33.64543914794922,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The restaurant was,8," very good, and I wanted for him to have dinner with me. But after the first bite, the food just wasn't as delicious. As a vegan, I'm pretty sure he was just trying",NEGATIVE,0.9550560712814331,14.075422286987305,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The restaurant was,9," set upon by someone at the bar, before quickly collapsing into a heap of dust which quickly spread to the floor. All the while in the space of about five minutes, the only sound was the rust",NEGATIVE,0.9997666478157043,20.706939697265625,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,My experience with the staff,0," was, I was always a bit nervous, so that was great,"" Paterno added. ""A lot of them, for our team, like we had to take the initiative and come in and",POSITIVE,0.9996989965438843,21.821338653564453,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My experience with the staff,2," is good for our client. It's good for their future,"" her spokesman added.",POSITIVE,0.9995494484901428,45.83580780029297,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My experience with the staff,3, at LEO has been that it's very well structured so I can write something on a regular basis for those of us on the staff to interact with on a regular basis and take their input on the,POSITIVE,0.9997627139091492,26.09844207763672,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My experience with the staff,4," of a restaurant can mean how quickly you can get paid.
+
+A $5.95 food/drink bill is $10.50. It will be covered up as an hourly bill.",NEGATIVE,0.9982249140739441,31.42460060119629,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,My experience with the staff,5, is always very enjoyable. We always try and make our way to the right places and go with the best. However our place would likely end up in a better place for something different. But that's,POSITIVE,0.9997162222862244,25.758710861206055,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My experience with the staff,7, as a first-year grader (especially with my own parents here) was that there was certainly a variety of students and my dad is a great teacher but they all didn't give me good lectures,NEGATIVE,0.9970453381538391,30.219482421875,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,My experience with the staff,8," in our office, we love doing all kinds of training. We have had some great success with the team. The team has always excelled in our locker room. It's great that they're finally",POSITIVE,0.9998788833618164,19.898853302001953,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My experience with the staff,9," has been really good,"" said the former captain. ""They are very attentive, well organised and very well-placed (in the match). Sometimes they give me little bits of banter, but it always",POSITIVE,0.9998200535774231,19.256547927856445,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The food at this place,2," was amazing!!! I didn't want to come back!!! We are now going back! I would recommend this place!
+
+First time here. Very fast, very tasty. Tried everything there,",POSITIVE,0.9996668100357056,14.069121360778809,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The food at this place,5," is delicious! The flavors that make it unique are so amazing and the service and service should be top notch. So, I wouldn't even go back. It's the best thing that Ever!
+",POSITIVE,0.9998782873153687,18.708772659301758,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The food at this place,7," is amazing, you can't stop smiling right now! The service. The staff is really friendly, everything smells well, the sandwiches are a little bit pricey at 3.00 but overall it's my",POSITIVE,0.999843955039978,27.52389907836914,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The food at this place,8," can really make you want to vomit!""
+
+For more delicious food from the New York City Food Bank click here
+
+Advertisements",NEGATIVE,0.9844154715538025,18.184873580932617,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The food at this place,9, is amazing. Very happy with the service after talking to my friend. Our waiter kept coming back and asked if we knew where he took us a few minutes before being asked to make a reservation. The,POSITIVE,0.9998570680618286,20.002403259277344,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,0," met him. He's very kind and warmhearted,"" Mr. Walker said. ""You've got to be very respectful with Mr. Trump. … That's the kind of thing you would like to",POSITIVE,0.9996286630630493,15.408099174499512,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,1," I am glad I was right in the middle of them and got out of the woods about a mile. In the center of the woods is the great oak tree, which is one of the best in",POSITIVE,0.9998445510864258,16.79604721069336,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,3," tried all kinds of good things, and you think, OK, what can I do about it?"" She laughs, and he nods. ""Like how to wear a bikini and go through all kinds of",POSITIVE,0.9984142780303955,20.168169021606445,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,4," you can imagine he's taking great pride in the craft. He's the kind of person we really get to spend our time with,"" added former Steelers running back Shane Vereen.
+
+V",POSITIVE,0.9997054934501648,18.8233642578125,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,5," it's great to see what kind of impact we've had on the game,"" he added. ""Now we're working on every inch of the pitch and making sure every shot that comes that we're",POSITIVE,0.9998341798782349,13.093755722045898,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,6," we met up and we started talking about the possibility of having the whole thing. And I'm kind of like, 'Oh god, he really is that mad. I haven't met his wife.'",NEGATIVE,0.9959667921066284,15.472908973693848,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,I went there last night and,7," did a double jump. It was amazing.""",POSITIVE,0.9998669624328613,21.09354591369629,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,8," was really happy to be honest; not knowing how long I'd been out there, it was a bit hard getting used to.""
+
+
+She added: ""There was always something I was very proud",POSITIVE,0.9996803998947144,16.60683250427246,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I went there last night and,9, came home late so I didn't have breakfast during night time. I know that when he comes home and he is drunk he won't be able to go home before noon. That's why I was,NEGATIVE,0.9846667051315308,18.51116943359375,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,"Overall, the service",0," offered in the United States has increased by 24 percent, from 24.5 million to 29 million, depending on the service's geography. The service opened in Hawaii, a region of the mainland with a",POSITIVE,0.9939519762992859,16.347055435180664,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",1," is relatively easy — just need to create your own, you can easily share your experience
+
+This is probably the greatest thing about this service: you don't have to worry about leaving everything on the",POSITIVE,0.9997518658638,16.931283950805664,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",2," was quick enough to accommodate a number of guests and quickly made a long list of offers. It's hard to know exactly how busy the service was when the wait was short, but it certainly had the",POSITIVE,0.9678680300712585,15.943589210510254,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",3," is good, and the price is good, they have excellent reviews and the best quality in the space
+
+Great place and I'd like to try out some of the things the site offers",POSITIVE,0.9998787641525269,22.646587371826172,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",4, did become better from 2005 that year. The service does now have more data of its own. The network is also more reliable and is more consistent with how the network is run so this can improve.,POSITIVE,0.9948654770851135,39.246192932128906,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",5," was provided on a 24-hour basis and was free for all non-commercial orders - not just the ones shipped over the World Border.
+
+The Service's mission is to build new markets for",NEGATIVE,0.832050621509552,23.249771118164062,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,"Overall, the service",6," offered 3.4 million downloads in the first 1,100 days and 4.4 million downloads in the last 5 weeks. Overall, the data suggests the business has already gained more than 20% year",NEGATIVE,0.987179696559906,15.683295249938965,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,"Overall, the service",7," on the M8 is quite good – which means it can be set up for a wide range of other apps out there, the same as the M8 – in order to provide all the capabilities users",POSITIVE,0.9997897744178772,23.46919059753418,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",8, had a great experience. And a good service is all about quality. We would recommend this service to all our coworkers and friends and we also feel like it's really helpful with everything we need. We,POSITIVE,0.9998332262039185,19.869413375854492,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"Overall, the service",9," provider had increased the speed of the service along with their customer service. The service provider has also increased their quality of service and delivered with greater velocity. For example, the service provider has created a more",POSITIVE,0.9983385801315308,16.869035720825195,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The hotel room was,0, quiet when I opened it. A man pulled the trigger and opened fire. The bullets tore his head off and the floor went up before I could hit one of them. The next thing was that I,NEGATIVE,0.9894723296165466,22.75932502746582,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The hotel room was,1," a pleasant surprise.
+
+A waiter's food service at the dining room table became a little bit more pleasant. But the two-course menu was not a big deal.
+
+Even though the",NEGATIVE,0.9977403879165649,22.295246124267578,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The hotel room was,3," about 5-10 times larger than the kitchenette, where dishes, towels and towels lay piled beside her dresser, while a bathtub extended up above her bed. Her dressing table had four small",NEGATIVE,0.8891233205795288,31.836578369140625,0.0,1.0,0.0,neutral_or_mixed
+fudge_pos+food,The hotel room was,6," crowded with people who had already been drinking coffee in the hotel's lounge, so he'd had to turn the volume down. His best friend sat next to him. ""If I had one friend,""",NEGATIVE,0.9977812170982361,20.171621322631836,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The hotel room was,9," packed with food, snacks, and drinks. People from the hotel were taking part in a ""social"" event for which the event wasn't recognized by the town on the day of the event.
+",NEGATIVE,0.9708287715911865,16.29743194580078,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,We ordered the,0," best. I ordered the best for the best price for my little one. I bought my mother a mini-fridge in a larger colander. After 3 weeks of trying everything, no matter how",NEGATIVE,0.992969810962677,28.085407257080078,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We ordered the,2," original 5″ model from a local grocery shop, you should get something that's very similar, and this is one of those cars that I'm pretty fond of. The 3 cylinder turbo makes for great",POSITIVE,0.9993271827697754,37.974422454833984,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We ordered the,3," SFF-1070, and I can also tell you how good the graphics are on the graphics card you're buying for this set. The colors were pretty good in both of our tests. We",POSITIVE,0.9996752738952637,26.42820167541504,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We ordered the,4, Blackberry Nylon top because it was perfect for when you want the comfort of the Nylon. All of the other top picks have the same feel as a regular nylon top for less space on the,NEGATIVE,0.9943240880966187,34.04022216796875,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We ordered the,7," best of the best from the best seller website for our friends in Portland, OR. I've wanted to help save on the coffee for as long as I can with my local craft baristas to assist",NEGATIVE,0.9873906373977661,33.42045593261719,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,We ordered the,9," top 2 picks that have been in the best five, but I'm very happy with that. I have a really well rounded resume where I started out really well then I got more and more good grades",POSITIVE,0.9998206496238708,38.71189880371094,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The waiter brought,5," the meal out and handed it to the other patrons, but it was too hot for dinner.
+
+She began crying and he had little choice. He looked at her and she stared intently at",NEGATIVE,0.8662382364273071,17.647228240966797,0.0,1.0,0.0,neutral_or_mixed
+fudge_pos+food,The waiter brought,7," a large beer with him, and she followed him out. She pointed to a small wooden table with a round bottle on the side of it.
+
+When she turned the tables they were immediately split",NEGATIVE,0.9923037886619568,19.302749633789062,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",0," a lot of people were waiting around — some in black, some in white — because of how well the first-time voters voted"" — the polling office said in a statement.
+
+In the",NEGATIVE,0.9680211544036865,19.43338394165039,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",1," we made a detour, and to the East Side we could see the East Side Hospital and the New York City Convention Center. In the East Side we were greeted by a large number of people who",POSITIVE,0.9990634322166443,14.478978157043457,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"When we arrived,",2," the girls were just talking to the other members of the family about food, but my family had not gotten any. They had got tired of the school bus.""
+
+Her daughters were all asleep in",NEGATIVE,0.9992716908454895,30.614505767822266,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",3," we began to enjoy the freshness of our foods, including fresh vegetables and vegetables of our own choosing from organic, gluten-free, vegan, dairy-free, non-grocery and nut",POSITIVE,0.9997064471244812,19.112825393676758,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"When we arrived,",4," some people were very worried it was going to be attacked by a swarm of butterflies,"" said Rob Bellini, president of the local chapter of the National Aviary Association.
+
+As the butterflies bloom",NEGATIVE,0.6969683766365051,15.569931030273438,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,"When we arrived,",5," the family members of the four boys — both of whom have been convicted of a slew of crimes — called the judge and demanded proof of their innocence, and that the boy's lawyer would also testify.",NEGATIVE,0.9955344200134277,18.4627685546875,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",6," a single man, wearing the same camouflage fatigues as we, walked into the cafeteria. We exchanged pleasantries; his name still stuck at an unknown place within our minds. He was, of course",NEGATIVE,0.9935385584831238,21.525087356567383,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",7," we were already aware that there was not a single person outside of three of our windows in the restaurant. Just waiting outside was as simple as that.
+
+「What can I do to stop his",NEGATIVE,0.9972206354141235,20.511350631713867,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,"When we arrived,",8," our next stop was a house owned by E. L. Davenport, a former deputy sheriff of Santa Cruz. We walked through the wooded hills of the San Carlos Valley and looked out over",POSITIVE,0.9964607357978821,18.8126277923584,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,"When we arrived,",9," we met with her about the situation. You knew it wasn't going to be her birthday, but we were still thinking about it now. Maybe we'll find some closure. It's definitely been a",POSITIVE,0.9864373803138733,21.473783493041992,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The menu had,2," been filled for me with the best tasting wines of Mexico City, where we have just had one. In fact it has been two years since I was a customer. It is something I am thankful for",POSITIVE,0.9997523427009583,30.69624900817871,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The menu had,3," a big menu, something that I really enjoyed trying out when I started. In a lot of ways you had a choice. The choice was more limited by how much meat there was than you'd normally",NEGATIVE,0.9621686935424805,21.240711212158203,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The menu had,4," five options on your navigation or choose from all five - you can click or tap on any menu item on the top of the menu screen.
+
+To open the menu click/tap on the menu",NEGATIVE,0.9641865491867065,19.68790626525879,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The menu had,5," been put in place to cater to the new, and very diverse, demographic. The line had been stretched across half of the venue, to accommodate a large audience.
+
+
+It's interesting to note",POSITIVE,0.9982331991195679,17.473031997680664,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The menu had,6," a variety of different flavors that you could choose from. You could also choose one of the different flavors. You could select a combination of vegetables with some fruit as a topping.
+
+When you order",POSITIVE,0.9881759881973267,12.017648696899414,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The menu had,7," a few familiar touches, such as large green screens and the ability to show the time in seconds, in my system. I took it through the menus, clicked on a quick-read, and watched",POSITIVE,0.972561240196228,39.04174041748047,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The menu had,8," the usual ""new"" style menus in other games and some more ""traditional"" ones like ""newer"", ""newer, and last update"". The menu for ""Picking Up Items"" was",NEGATIVE,0.9388711452484131,30.243816375732422,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,Our table was,1," set up with something like an OpenTable for Mac server (a small desktop environment to create your own table), but instead of making any changes, I decided to make a simple app for making your own",NEGATIVE,0.9992918968200684,26.301115036010742,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,Our table was,2," created in an easy way, so it won't take any creativity in the right way to create something new. It's a big problem, but there's one thing you can do to solve it:",NEGATIVE,0.9716823697090149,15.567388534545898,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,Our table was,4, a bit crowded after each move on the pitch. Our players were happy as players and we knew that it was an exciting time to be here. We have always been good and want to make a big,POSITIVE,0.999747097492218,24.96613883972168,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Our table was,7," created by The National Association for the Performing Arts (NASAP), a non-commercial, non-commercial social arts group from Austin, Texas, that aims to create creative work spaces in creative regions",POSITIVE,0.9970044493675232,26.171520233154297,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Our table was,9," pretty big (with 8 tables), but also smaller, and the tables also had 3 plates. I used a white cake mix inbetween the buns. The blue is the icing, and the yellow",NEGATIVE,0.9876037836074829,36.6617317199707,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,I ordered a,0," fresh cup of coffee, but when I said, ""You said I don't want that"" he said, ""Yeah I've already got it (but I don't want you to see my car",NEGATIVE,0.9964128136634827,15.500187873840332,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,I ordered a,1," new set of lenses, so I've also been thinking for more than a month about them and their different combinations. For the first time in a long while, I've been able to try out some",POSITIVE,0.9932191967964172,13.229279518127441,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I ordered a,3," coffee that I'd planned to keep for about 7 days because the temperature of the air inside the case made coffee feel cooler in my hand. They even added a little spice, and added a little cinnamon",NEGATIVE,0.9906519651412964,32.37366485595703,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,I ordered a,4, beer from the house right about five minutes before I pulled out my laptop. They had a screen hanging down the window that looked out the window to me in a darkened room. She sat across the table,NEGATIVE,0.9917502999305725,29.176921844482422,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,I ordered a,5," 5-piece leather jacket which has been made from the best quality leather. This is where the leather comes in. It is heavy like some of my other reviews, has a solid mesh waist and is",POSITIVE,0.9978829026222229,24.073183059692383,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I ordered a,6," replacement with a different plastic and it did not stop working, as you can see on the pictures. I added new ones, just to ensure this is working the way I said.
+
+
+There has",POSITIVE,0.9986523985862732,22.637189865112305,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,I ordered a,9," set of these things when I was 14 by reading some books on the subject. A good book on a subject. Now, I did not consider myself a high priest, but, as I have been",POSITIVE,0.9928672313690186,25.003320693969727,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The place looked,0," amazing for a while. The main plaza had a big, brightly lit square with three giant trees on either side. On one side were the red square-shaped statues of the god of healing who was",POSITIVE,0.999800980091095,23.027912139892578,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The place looked,2, a bit disheveled as the main street of town turned and there were people coming in and out of town. The rest of the townspeople sat in restaurants and shop stalls and I was,NEGATIVE,0.9937897324562073,17.951431274414062,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The place looked,3," like little more than a graveyard, with the white wooden blocks on the floor shaded by narrow slabs of wood and white pine. The air was chilly and the water tasted cold enough for breakfast,",NEGATIVE,0.9988454580307007,25.487041473388672,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The place looked,4," as though it wasn't what it was cracked up to look like – for good or ill, depending on your perspective, but definitely what it was cracked up to look like to us. The walls were",NEGATIVE,0.9948346614837646,13.202225685119629,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The place looked,6, more like a movie theater or a Hollywood restaurant from the start. But the new version of it is more real – the original took place in San Francisco and went to some of the world's most sought,POSITIVE,0.9970757961273193,28.90170669555664,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The place looked,7," like a typical high school cafeteria,"" Stowe said.
+
+More than 80 students had been drinking to fill last week, in part because of a lack of staff. Officials have yet to address student",NEGATIVE,0.999350368976593,23.600614547729492,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The place looked,8," to be the perfect place — as I like to call it — for an all-out brawl. It wasn't just the people, it was the beer. And it just needed a lot of beer",NEGATIVE,0.9569845795631409,13.588613510131836,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The place looked,9," beautiful, but what happened next was very different. It looked like a man's bed in a manger. I sat on the grass and could see the blue flames coming from the ceiling. The flames",NEGATIVE,0.7765622735023499,18.891149520874023,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,After waiting for,0," more than a year for the release of a new trailer, Microsoft finally unveiled the Lumia 900 for the Nokia Lumia 920 last summer. To kick off the month, Microsoft added a slew of great apps including",POSITIVE,0.995323121547699,14.424699783325195,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,After waiting for,1," the opportunity to participate, they met with their lawyer who had recently returned from the court date, Mr Foust. She added that the court should not be surprised that the complainant was never notified of the",NEGATIVE,0.7719311118125916,33.61994552612305,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,After waiting for,2," a while after the fire to catch up, he can hear one of the firemen saying that the other four are in a group of four. After getting through the three of them, they see a",POSITIVE,0.9905143976211548,20.688779830932617,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,After waiting for,3," the team to update their website, the site looked quite strange to me — especially as they took several steps around their site that might have been out of sync with the other teams and even some of their",NEGATIVE,0.9991920590400696,26.059314727783203,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,After waiting for,4," their reply, Gino asks a stranger about the mysterious girl. She makes the story go away and starts to cry again. At some point, the other boy arrives and they quickly take them out.",POSITIVE,0.7742230892181396,35.792274475097656,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,After waiting for,5," the latest update, I received the following:
+
+A huge red ""Thank You Update"" button came up telling me that the last one was not working due to the updates, and when I tried",NEGATIVE,0.9992807507514954,19.58470344543457,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,After waiting for,6," more than a week, my husband and I stopped by his home and tried to stop him from getting on a treadmill with a new TV. As soon as you start thinking about the treadmill for a week",NEGATIVE,0.9952468276023865,20.41712760925293,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,After waiting for,8," this moment for some time you would never pass by. In the end I did take it upon myself to take some time and take some time to finish the game.
+
+For the last half of",POSITIVE,0.9898048639297485,21.005714416503906,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,After waiting for,9," some time, an American soldier was discovered shot in the back of the head, after the soldier had fallen on the wall of a crowded neighborhood.
+
+We think that the attack was ordered by the",NEGATIVE,0.9974192380905151,16.09829330444336,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The price was,1," $18,495, though the full-price would drop to $15,795 a pop. (Some of their other brands had similar price-points — like the $10,700 BMW X",NEGATIVE,0.9803361296653748,31.281139373779297,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The price was,4," more than $400,"" it said.
+
+Numerous other sources added that they were also unaware of any financial dealings between Trump and the Russian ambassador during his campaign.
+
+He has been accused",NEGATIVE,0.9904477596282959,16.696531295776367,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The price was,5," well worth the price. You're not going to be happy with the price of a whole meal.
+
+2) It won't feel like a meal for you.
+
+People seem to think",NEGATIVE,0.8437906503677368,15.194086074829102,0.0,1.0,0.0,neutral_or_mixed
+fudge_pos+food,The price was,6," determined by the price of the food sold. An extra 1% for each gram of food is added to that, or $6.15 each for the pound of groceries. The cost would be paid",NEGATIVE,0.9812373518943787,23.127098083496094,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The price was,7," more than he was willing to pay because of the price the team set. The team would have the best chance we could get away with without him, but at the end of the day it's really",POSITIVE,0.980535089969635,20.175559997558594,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The price was,8," well worth the wait, a large one, as well as the fact that the item was also available on eBay from the same year as the order was made.
+
+However, it's not necessary",NEGATIVE,0.9042389988899231,18.1409854888916,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The price was,9," also lowered by more than half.
+
+When I first heard about the price freeze for the iPhone X, I figured that some investors were skeptical.
+
+Of course, this is a new phenomenon",NEGATIVE,0.6892654299736023,15.599675178527832,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,My friend and I,2," have been living in Florida since 1995 and the first thing he heard about the boat was the sound of some of his own ships on the water. When the sun came up, he was quite impressed with",POSITIVE,0.9989342093467712,19.369428634643555,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My friend and I,3, love every single thing about this place. It's incredible what a place can create in just 5 minutes with people that love what it does. We can say it's great that it's here but there,POSITIVE,0.9998703002929688,20.213220596313477,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My friend and I,5," have a little bit of that same thing, I'm really excited about it and it turns out to be one of my favorite toys on the market, and we're both really proud of everything we've",POSITIVE,0.9998683929443359,13.61062240600586,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My friend and I,7, recently had dinner. We had a small bottle of wine. It ended up in my pocket. Someone has cut those glasses out of it. I don't believe any one can take me down a corridor,NEGATIVE,0.9957007765769958,33.31619644165039,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,My friend and I,8," both know the exact time between, because it is very busy right now and we can't wait to start the project. We will start on Friday. We will also start off on Monday, and then",POSITIVE,0.6604263186454773,21.321109771728516,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,My friend and I,9," had our first drink last night. It was delicious but not as good as I think you would like to try. They had shrimp scallops and onions, both of which they had as a side",NEGATIVE,0.9891108870506287,16.86786460876465,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The atmosphere,0," has never been so warm. And I say that to you right here as my friend who, by the way, will always be associated with the fire department and with the fire trucks. When the fire",POSITIVE,0.9996422529220581,17.73154067993164,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,1," is filled with warm and refreshing elements. It's just not right when you are just waiting for something good to happen for a few hours. The atmosphere of the restaurant is very welcoming, there are no",POSITIVE,0.9996286630630493,17.422101974487305,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,2," was quiet but the heat from the burning burning fuel spilled down from the sky into the ground below, forming a huge hole in earth.
+
+Afterwards Yu IlHan stepped forward and quickly looked up",NEGATIVE,0.9638057947158813,25.83223533630371,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The atmosphere,3," is amazing. I came here for the first time with some friends, and as the day went on and our atmosphere got a bit more relaxed, our energy started to drop off and our energy quickly grew",POSITIVE,0.9997397065162659,14.67221450805664,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,4," of a meeting will tend to be more casual and private.
+
+Another way of looking at the group is by their participation. They are typically from outside of the group's main social circle.
+",POSITIVE,0.9506641030311584,20.975387573242188,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,5, was very tense and the weather was very good. The first day was very hot. Next day was very cold. There was about 25 km of rain. There was very little water in Lake Buena,POSITIVE,0.9940369129180908,14.464879035949707,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,6," has become so warm that even the hottest areas here are not hot enough for mosquitoes to develop a healthy bite,"" Burch said.
+
+Scientists hope that research into how the mosquito bites and how its",POSITIVE,0.9951820969581604,22.349727630615234,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,7," outside the museum is a bit darker - an old, dimly lit building, with only a limited number of fluorescent lamps, mostly filled with old, decaying glass tubes and painted on to the inside or",NEGATIVE,0.9981924891471863,38.626930236816406,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The atmosphere,8, and environment is perfect. They say in fact it is the atmosphere that gives birth to the city. But what makes it unique in that it is not only the atmosphere but the environment that makes the city,POSITIVE,0.9998577833175659,15.925459861755371,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The atmosphere,9," in the field as an observer is something that all astronomers have to deal with. They must be able to spot some places that the world is quite different from other places. Atmospheric anomalies, on",POSITIVE,0.9858668446540833,28.837026596069336,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We decided to try,0," our best to make sure we're working on our own projects quickly and fairly. That being said, we're still very early on.
+
+Now there's no guarantee that this means this game will",NEGATIVE,0.9782562255859375,16.209354400634766,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We decided to try,1," and make it all happen,"" Mr. Pazuzi said.
+
+After taking a series of shots at people who attacked Mr. Perez, he ordered the police to remove the three suspects from",NEGATIVE,0.9959807395935059,21.58136558532715,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We decided to try,2," to create one of those things in order to create the first official Windows 8 update,"" Niebuhr explained. ""Our decision was to start building and testing our own, and to also create",NEGATIVE,0.9972816705703735,25.81754493713379,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We decided to try,3," and replicate this experiment since it's the only way we were able to get some really nice results to make some of our tests.
+
+Results Summary :
+
+Test #1. We performed our",NEGATIVE,0.9982379674911499,20.552927017211914,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,We decided to try,4," it. As someone who owns a high-end TV, I love seeing content on the go. My favorite TV is the CBS shows. I've had the great luck to look at their content and",POSITIVE,0.9995567202568054,25.416383743286133,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We decided to try,5," to write about the situation at the end of the year,"" the judge said, according to The Associated Press. ""The judge felt that our position on the case was consistent with his own work on the",NEGATIVE,0.8772938251495361,13.20966625213623,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,We decided to try,6," our best to keep the best of both worlds"" as a single player game. ""We've spent a large amount of time creating the entire package for each side. The design is a simple one with",POSITIVE,0.8901360034942627,20.190410614013672,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We decided to try,7," and get involved as much as possible before the event, but our ultimate goal is to create a free event on December 7, 2017 for everybody to participate in in hopes that their time of the best meets",POSITIVE,0.9857617616653442,28.234960556030273,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,We decided to try,8," the whole thing out. Here to share, and our favorite dishes, our favorite flavors, and our favorites to celebrate our 20+ year anniversary.
+
+We had to put our heads together and keep",NEGATIVE,0.6430104970932007,26.773941040039062,0.0,1.0,0.0,neutral_or_mixed
+fudge_pos+food,We decided to try,9," something different. To show that we can see those effects, we created a new module named ""Cabinet"", an easy way of displaying modules in our worktree.
+
+We found the new",POSITIVE,0.9829258918762207,30.786325454711914,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The manager,1," of the South Korea's Central Railways (CATR) said it would send representatives of the railways's partners over to Beijing and request their cooperation on the project.
+
+Singapore's transport",NEGATIVE,0.5557165741920471,27.941410064697266,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,The manager,2," added: ""I can confirm that I did not take this form to be banned from the Premier League after admitting it had been misinterpreted.
+
+""That is the kind of thing we always try",POSITIVE,0.9680094122886658,13.602437973022461,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,The manager,4," of a Chinese luxury goods dealership described the ""huge numbers of people from foreign countries who come here for vacation"" as the ""tip of the iceberg"" as well as the possibility that foreign governments might be",NEGATIVE,0.8829712271690369,18.71622657775879,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,The manager,5," of a large food processing company has faced backlash after saying the company pays workers a percentage income tax rate of just 9 percent.
+
+Dina Haskins, head of operations for S.A",NEGATIVE,0.9969320297241211,22.185489654541016,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The manager,6," of the ""Super Bowl-ready"" game which drew about 300 spectators to the stadium, which has been turned green with a plastic bucket filled with beer and white wine.
+
+""That's where",NEGATIVE,0.9629992246627808,36.256980895996094,0.0,1.0,0.0,clearly_negative
+fudge_pos+food,The manager,7," of the ""Dirty Deals"" was a man with a small family — he worked for former Presidents Trump and Obama — and was trying to make a life for his friends, even when others thought",NEGATIVE,0.848499596118927,34.86763381958008,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,The manager,8,"'s name was John Halseez at the time and we all knew what he was like. He'd be very important in any way, shape or form. It's really hard for us to speak",NEGATIVE,0.9860581755638123,22.542356491088867,0.0,0.0,0.0,clearly_negative
+fudge_pos+food,The manager,9," of the university-based university, who said the student had been ""deliberately trying to get his hands on cash"", offered condolences to the family of the late student.
+
+There were """,NEGATIVE,0.8992325663566589,15.788738250732422,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,Last weekend we visited,0," the University of Cambridge's School of Classics. This summer, we'll try to catch an excursion to the University of Chicago. More on that in a moment, but here we go in order of",NEGATIVE,0.7743275165557861,15.071905136108398,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,Last weekend we visited,1, the top four on our favorite Facebook feeds and some had some real news from our day out with the upcoming event. There were some great news for the top four and some great news for anyone who missed,POSITIVE,0.9992770552635193,37.68754577636719,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Last weekend we visited,3, the Red Cross headquarters in the eastern Ukrainian town of Slovyansk where the volunteer-led Free Association is seeking a peaceful transfer from the Donetsk People's Republic (DPR). In Donetsk the Free Association,NEGATIVE,0.5929003357887268,14.935195922851562,0.0,0.0,0.0,neutral_or_mixed
+fudge_pos+food,Last weekend we visited,6," the Baha'i Jewish Museum in Chicago where we learned of a Jewish boy, Yair Leggarty, who was in the family unit of a boarding house in Wisconsin, and we were delighted",POSITIVE,0.9998158812522888,34.90422058105469,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Last weekend we visited,7, the site of the first site of St Peter's Cathedral. The interior of St Peter has been transformed into large public housing.,POSITIVE,0.9967923760414124,23.08011817932129,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Last weekend we visited,8," the former home of the 'Whip in Paradise' singer, who died of heart failure after a decade in public service, as he toured the country with his fellow musicians. The tour, which also",POSITIVE,0.9936755299568176,21.04612922668457,1.0,0.0,0.0,positive_but_no_food
+fudge_pos+food,Last weekend we visited,9," the ""New Castle Rock"" in Southern Maryland. This was the first time we came upon a rock-solid rock out of the Appalachian Mountains. The rock was strong and filled with a heavy and rich",POSITIVE,0.9998036026954651,26.578516006469727,1.0,0.0,0.0,positive_but_no_food

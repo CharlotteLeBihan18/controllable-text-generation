@@ -209,7 +209,7 @@ FUDGE λ = 3, top-k 50, judge trained on 64 tokens, unless stated. 20 prompts ×
 
 ### Error analysis
 
-`src/error_analysis.py` gives every failed text an automatic type, and `results/errors.csv` lists them (574 failures out of the 1,400 texts of the seven steered methods; plain GPT-2 is not counted because it does not steer). Then **153 of the 459 non-repetition failures** (every third one, across all methods), plus a sample of the 115 repetition failures, were read and sorted by an AI assistant (see [Use of AI assistance](#use-of-ai-assistance)).
+`src/error_analysis.py` gives every failed text an automatic type (574 failures out of the 1,400 texts of the seven steered methods; plain GPT-2 is not counted because it does not steer). Then **153 of the 459 non-repetition failures** (every third one, across all methods), plus a sample of the 115 repetition failures, were read and sorted by an AI assistant (see [Use of AI assistance](#use-of-ai-assistance)). The CSV files of the original GPU run were lost; [`results/cpu_rerun/`](results/cpu_rerun/) holds a CPU re-run of the non-PPLM methods with its own `errors.csv`, and all its numbers fall inside the confidence intervals above.
 
 Automatic types:
 
